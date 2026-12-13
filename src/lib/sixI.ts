@@ -204,7 +204,11 @@ export async function loadSixIData(supabase: SupabaseClient, childId: string, fr
       .gte("created_at", fromIso)
       .order("created_at"),
     supabase.from("attendance").select("present, focus_score, session:class_sessions(starts_at)").eq("child_id", childId),
-    supabase.from("sq_group_scores").select("score, session:class_sessions(starts_at)").eq("child_id", childId),
+    supabase
+      .from("sq_group_scores")
+      .select("score, session:class_sessions!inner(starts_at)")
+      .eq("child_id", childId)
+      .gte("session.starts_at", fromIso),
   ]);
   const rounds: GameRound[] = ((g ?? []) as unknown as { created_at: string; score: number; accuracy: number | null; duration_s: number; game: { code: string } | null }[])
     .map((r) => ({ created_at: r.created_at, score: r.score, accuracy: r.accuracy, duration_s: r.duration_s, code: r.game?.code ?? "" }));

@@ -50,13 +50,24 @@ export async function saveAttendance(_: AttendanceState, formData: FormData): Pr
   const sessionId = String(formData.get("session_id") ?? "");
   if (!UUID.test(sessionId)) return { error: t.bad };
   const groupActivity = formData.get("group_activity") === "on";
-  // The page sends had_sq=1 when this session already has SQ scores, so turning group activity off can clear them.
-  const hadSq = formData.get("had_sq") === "1";
+
+  const { supabase, user } = await requireTeacher();
+  // Only learners enrolled in this session's class count, whatever ids the form sends.
+  // RLS hides sessions of other teachers' classes, so a missing session is refused too.
+  const { data: session } = await supabase.from("class_sessions").select("class_id").eq("id", sessionId).maybeSingle();
+  if (!session) return { error: t.bad };
+  const { data: enr, error: enrError } = await supabase
+    .from("enrollments")
+    .select("child_id")
+    .eq("class_id", session.class_id)
+    .neq("status", "cancelled");
+  if (enrError) return { error: t.fail };
+  const enrolled = new Set((enr ?? []).map((e) => e.child_id as string));
 
   const marked = formData
     .getAll("child")
     .map(String)
-    .filter((id) => UUID.test(id))
+    .filter((id) => UUID.test(id) && enrolled.has(id))
     .flatMap((id) => {
       const status = String(formData.get(`status_${id}`) ?? "");
       if (!["present", "absent"].includes(status)) return [];
@@ -76,13 +87,13 @@ export async function saveAttendance(_: AttendanceState, formData: FormData): Pr
     };
   });
 
-  const { supabase, user } = await requireTeacher();
   const { error } = await supabase.from("attendance").upsert(rows, { onConflict: "session_id,child_id" });
   if (error) return { error: t.fail };
   revalidateAll(`/teacher/sessions/${sessionId}`);
 
   // SQ (group activity), one score per learner per session, only for learners who were present.
-  // Learners marked absent, or every learner when the session had no group activity, lose any old score.
+  // Every other SQ row of this session is removed: learners marked absent or left unmarked,
+  // and all of them when the session had no group activity.
   const sqRows = groupActivity
     ? marked.flatMap(({ id, present }) => {
         const sq = present ? score(formData.get(`sq_${id}`)) : null;
@@ -91,17 +102,13 @@ export async function saveAttendance(_: AttendanceState, formData: FormData): Pr
         return [{ session_id: sessionId, child_id: id, teacher_id: user.id, score: sq, note: note || null }];
       })
     : [];
-  if (!groupActivity && !hadSq) return { ok: t.ok(rows.length) };
-  const scored = new Set(sqRows.map((r) => r.child_id));
-  const unscored = marked.map((m) => m.id).filter((id) => !scored.has(id));
-
+  // Ids are checked UUIDs, so the "not in" list is safe to build as text.
+  const clear = supabase.from("sq_group_scores").delete().eq("session_id", sessionId);
   const [up, del] = await Promise.all([
     sqRows.length
       ? supabase.from("sq_group_scores").upsert(sqRows, { onConflict: "session_id,child_id" })
       : Promise.resolve({ error: null }),
-    unscored.length
-      ? supabase.from("sq_group_scores").delete().eq("session_id", sessionId).in("child_id", unscored)
-      : Promise.resolve({ error: null }),
+    sqRows.length ? clear.not("child_id", "in", `(${sqRows.map((r) => r.child_id).join(",")})`) : clear,
   ]);
   if (up.error || del.error) return { error: t.sqFail(rows.length) };
 

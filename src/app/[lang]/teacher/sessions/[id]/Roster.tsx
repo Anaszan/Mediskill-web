@@ -72,7 +72,6 @@ export function Roster({ sessionId, rows }: { sessionId: string; rows: RosterRow
   return (
     <form onSubmit={submit} className="grid gap-4">
       <input type="hidden" name="session_id" value={sessionId} />
-      {hadSq && <input type="hidden" name="had_sq" value="1" />}
       <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-line bg-surface p-4 has-[:checked]:border-brand has-[:focus-visible]:ring-3 has-[:focus-visible]:ring-brand">
         <input type="checkbox" name="group_activity" checked={group} onChange={(e) => setGroup(e.target.checked)} className="mt-1 size-5 flex-none accent-brand" />
         <span className="grid gap-0.5">
