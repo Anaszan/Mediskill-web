@@ -13,7 +13,9 @@
 -- PDPA: teachers now see a learner's game scores. Check the privacy page text with the
 -- team before running this on production.
 
-drop policy "game_sessions: read own" on public.game_sessions;
+-- "if exists" on both: safe to re-run if this was already applied.
+drop policy if exists "game_sessions: read own" on public.game_sessions;
+drop policy if exists "game_sessions: read" on public.game_sessions;
 create policy "game_sessions: read" on public.game_sessions for select to authenticated
   using (
     (select public.is_my_child(child_id))
