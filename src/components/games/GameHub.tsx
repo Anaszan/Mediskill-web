@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from "react";
 import { nowMs } from "@/lib/format";
 import { dict } from "@/lib/i18n";
 import { BreathCircle } from "@/components/BreathCircle";
-import { type CardId, GameCards } from "./BrainGym";
+import { type Age, type CardId, GAMES as GAMES_ALL, GameCards } from "./BrainGym";
+import { type EmbedRow, EmbeddedGame } from "./EmbeddedGame";
 import { useLocale } from "../LocaleProvider";
 import { GameGuide } from "./GameGuide";
 import { GoNoGo } from "./GoNoGo";
@@ -23,9 +24,22 @@ const GAMES = [
 
 type Id = (typeof GAMES)[number]["id"];
 
-/** Card ids (shared with the public /games page) → games playable here. */
+/** Card ids (shared with the public /games page) → games ported to React here; their scores feed the 6-I report. */
 const FROM_CARD: Partial<Record<CardId, Id>> = { memory: "memory", gonogo: "gonogo", stroop: "stroop", breathing: "breath", pattern: "pattern" };
-const TO_CARD = Object.fromEntries(Object.entries(FROM_CARD).map(([c, i]) => [i, c])) as Record<Id, CardId>;
+/** The other cards play the static game from public/brain-gym on the page (EmbeddedGame); its score saves under this code. */
+const EMBED: Partial<Record<CardId, GameRun["code"]>> = {
+  spot: "spot_difference", emotion: "emotion_reader", switch: "rule_switch", nback: "n_back", tidy: "tidy_room", fish: "focus_fish", robot: "code_robot",
+};
+const clamp = (v: unknown, min: number, max: number) => Math.min(Math.max(Math.round(Number(v) || 0), min), max);
+/** A static game's score row → a round for saveGameSession, which re-checks every field. */
+const fromEmbed = (code: GameRun["code"], row: EmbedRow): GameRun => ({
+  code,
+  level: 1,
+  score: clamp(row.score, 0, 10000),
+  accuracy: Number(row.max_score) > 0 ? clamp((Number(row.score) / Number(row.max_score)) * 100, 0, 100) : null,
+  reaction_ms: null,
+  duration_s: clamp(row.duration_sec, 0, 3600),
+});
 type Info = { skill: string; how: string };
 
 const T = dict({
@@ -81,34 +95,40 @@ const T = dict({
 
 type Props = {
   /** Saves a finished round and returns a status line. Omit for the public demo. */
-  onSave?: (run: GameRun) => Promise<string>;
+  onSave?: (run: GameRun) => Promise<{ ok: boolean; text: string }>;
   /** Shown instead of the game, e.g. when today's time limit is used up. */
   locked?: string | null;
+  /** Static-game age group (g1…g6) for the games played from public/brain-gym. */
+  age?: Age;
 };
 
-export function GameHub({ onSave, locked }: Props) {
+export function GameHub({ onSave, locked, age = "g5" }: Props) {
   const t = T[useLocale()];
-  const [id, setId] = useState<Id>("memory");
+  const [card, setCard] = useState<CardId>("memory");
   const [status, setStatus] = useState<string | null>(null);
-  const game = GAMES.find((g) => g.id === id)!;
+  const id = FROM_CARD[card];
+  const embed = EMBED[card];
+  const meta = GAMES_ALL.find((g) => g.id === card)!;
+  const game = GAMES.find((g) => g.id === id);
   const panel = useRef<HTMLElement>(null);
 
+  /** Saves a round; resolves to whether it was saved. */
   function report(run: GameRun) {
-    if (!onSave) return;
+    if (!onSave) return Promise.resolve(false);
     setStatus(t.saving);
-    onSave(run).then(setStatus, () => setStatus(t.saveFail));
+    return onSave(run).then(
+      (r) => (setStatus(r.text), r.ok),
+      () => (setStatus(t.saveFail), false),
+    );
   }
 
   return (
     <div className="grid gap-6">
       <nav aria-label={t.pick}>
         <GameCards
-          selected={TO_CARD[id]}
-          playable={Object.keys(FROM_CARD)}
+          selected={card}
           onSelect={(c) => {
-            const next = FROM_CARD[c];
-            if (!next) return;
-            setId(next);
+            setCard(c);
             setStatus(null);
             panel.current?.scrollIntoView({ behavior: "smooth", block: "start" });
           }}
@@ -116,14 +136,16 @@ export function GameHub({ onSave, locked }: Props) {
       </nav>
       <section ref={panel} className="panel scroll-mt-24" aria-live="polite">
         <div>
-          <span className="inline-block rounded-full bg-sun-tint px-3 py-0.5 text-xs font-semibold text-sun">{t.games[id].skill} · {game.age} {t.years}</span>
-          <h2 className="mt-2 text-2xl font-semibold">{game.name}</h2>
-          <p className="mt-1 text-soft">{t.games[id].how}</p>
+          <span className="inline-block rounded-full bg-sun-tint px-3 py-0.5 text-xs font-semibold text-sun">
+            {id ? `${t.games[id].skill} · ${game?.age} ${t.years}` : meta.pillar}
+          </span>
+          <h2 className="mt-2 text-2xl font-semibold">{meta.name}</h2>
+          {id && <p className="mt-1 text-soft">{t.games[id].how}</p>}
         </div>
-        <GameGuide id={id} saves={!!onSave} />
+        {id && <GameGuide id={id} saves={!!onSave} />}
         {locked ? (
           <p className="rounded-xl bg-sun-tint px-4 py-6 text-center font-medium text-sun">{locked}</p>
-        ) : (
+        ) : id ? (
           <ReportContext value={report}>
             {id === "breath" && <BreathCircle />}
             {id === "breath" && onSave && <BreathDone t={t} />}
@@ -132,6 +154,9 @@ export function GameHub({ onSave, locked }: Props) {
             {id === "stroop" && <Stroop />}
             {id === "pattern" && <PatternNext />}
           </ReportContext>
+        ) : (
+          // The static game has its own how-to and start screen.
+          <EmbeddedGame page={card} age={age} title={meta.name} onScore={onSave && embed ? (row) => report(fromEmbed(embed, row)) : undefined} />
         )}
         {status && <p className="hint text-center" role="status">{status}</p>}
       </section>

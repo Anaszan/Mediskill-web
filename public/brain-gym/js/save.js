@@ -10,6 +10,43 @@ window.MeditGames = window.MeditGames || {};
        return { ok: true };
      };
    (ชื่อตารางและคอลัมน์ให้ตกลงกับคนที่ 1 อีกที และต้องมี RLS ให้บันทึกได้เฉพาะของตัวเอง) */
+/* ฝังในเว็บ MeditSkill ด้วย iframe (?embed=1 หน้า /games ไม่บันทึก, ?embed=save หน้า /app/games บันทึก):
+   ซ่อนหัว/ปุ่มกลับ/ช่วงวัย (เว็บแม่เลือกช่วงวัยให้) ส่งความสูงให้ iframe ยืดตามเนื้อหา
+   และตอน embed=save ส่งคะแนนให้เว็บแม่บันทึกผ่าน postMessage */
+(function () {
+  var mode = new URLSearchParams(location.search).get('embed');
+  if (window.parent === window || !mode) return;
+  var css = document.createElement('style');
+  css.textContent = '.topbar,.backrow,.agebar,#gohome' + (mode === 'save' ? '' : ',.save-note') +
+    '{display:none!important}body{background:transparent;min-height:0}';
+  document.head.appendChild(css);
+
+  var seq = 0;
+  MeditGames.adapter = function (row) {
+    if (mode !== 'save') return Promise.resolve({ ok: true });
+    var id = ++seq;
+    return new Promise(function (resolve, reject) {
+      function onMsg(e) {
+        if (e.origin !== location.origin || !e.data || e.data.type !== 'meditskill:saved' || e.data.id !== id) return;
+        window.removeEventListener('message', onMsg);
+        clearTimeout(timer);
+        if (e.data.ok) resolve({ ok: true }); else reject(new Error('save failed'));
+      }
+      var timer = setTimeout(function () { window.removeEventListener('message', onMsg); reject(new Error('timeout')); }, 15000);
+      window.addEventListener('message', onMsg);
+      window.parent.postMessage({ type: 'meditskill:score', id: id, row: row }, location.origin);
+    });
+  };
+
+  function sendHeight() {
+    window.parent.postMessage({ type: 'meditskill:height', h: document.documentElement.scrollHeight }, location.origin);
+  }
+  window.addEventListener('load', function () {
+    sendHeight();
+    if (window.ResizeObserver) new ResizeObserver(sendHeight).observe(document.body);
+  });
+})();
+
 MeditGames.saveScore = async function (p) {
   var row = {
     game_id: p.gameId,

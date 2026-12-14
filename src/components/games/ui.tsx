@@ -4,7 +4,10 @@ import { createContext, useContext } from "react";
 import { useLocale } from "../LocaleProvider";
 
 export type GameRun = {
-  code: "memory_sequence" | "go_no_go" | "stroop" | "breathing_bubble" | "pattern_next";
+  code:
+    | "memory_sequence" | "go_no_go" | "stroop" | "breathing_bubble" | "pattern_next"
+    // Static games in public/brain-gym, played in an iframe (EmbeddedGame).
+    | "spot_difference" | "emotion_reader" | "rule_switch" | "n_back" | "tidy_room" | "focus_fish" | "code_robot";
   level: number;
   score: number;
   accuracy: number | null;

@@ -1,16 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { dict } from "@/lib/i18n";
 import { useLocale } from "../LocaleProvider";
+import { EmbeddedGame } from "./EmbeddedGame";
 
 /* Game cards from the MeditSkillGame repo (public/brain-gym/index.html), in the website's own theme.
-   - BrainGym (public /games): age chips + cards that open the static games in public/brain-gym with ?age=g1…g6,
-     which sets each game's difficulty (public/brain-gym/js/config.js).
-   - GameCards with onSelect (in-app /app/games, see GameHub): cards pick a game to play on the page so scores save. */
+   - BrainGym (public /games): age chips + cards; the picked game plays on the page from public/brain-gym
+     (EmbeddedGame) with ?age=g1…g6, which sets its difficulty (public/brain-gym/js/config.js). Scores are not saved.
+   - GameCards in-app (/app/games, see GameHub): cards pick a game to play on the page so scores save. */
 
 const AGES = ["g1", "g2", "g3", "g4", "g5", "g6"] as const;
-type Age = (typeof AGES)[number];
+export type Age = (typeof AGES)[number];
 
 const ICON = { fill: "none", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
@@ -41,7 +42,6 @@ const T = dict({
     ages: ["4–6 ปี", "7–9 ปี", "10–12 ปี", "13–17 ปี", "18–59 ปี", "60 ปีขึ้นไป"],
     play: "เล่นเลย →",
     playing: "กำลังเล่น",
-    soon: "เร็ว ๆ นี้",
     names: { spot: "หาจุดต่าง", emotion: "อ่านอารมณ์", switch: "สลับกติกา", nback: "จำย้อนหลัง", memory: "จำลำดับแสง", gonogo: "ยับยั้งชั่งใจ", stroop: "แยกแยะสีและคำ", breathing: "คุมจังหวะหายใจ", tidy: "จัดของเข้าที่", fish: "มองตามปลาตัวจริง", pattern: "หาภาพถัดไป", robot: "เขียนโค้ดสั้น ๆ" } as Record<CardId, string>,
   },
   en: {
@@ -52,7 +52,6 @@ const T = dict({
     ages: ["4–6 yrs", "7–9 yrs", "10–12 yrs", "13–17 yrs", "18–59 yrs", "60+ yrs"],
     play: "Play now →",
     playing: "Playing",
-    soon: "Coming soon",
     names: { spot: "Find what's different", emotion: "Read the feeling", switch: "Switch the rule", nback: "Remember back", memory: "Remember the light order", gonogo: "Stop and think", stroop: "Colour vs. word", breathing: "Pace your breathing", tidy: "Put things away", fish: "Follow the real fish", pattern: "Find what comes next", robot: "Write short code" },
   },
   zh: {
@@ -63,63 +62,33 @@ const T = dict({
     ages: ["4–6 岁", "7–9 岁", "10–12 岁", "13–17 岁", "18–59 岁", "60 岁以上"],
     play: "开始玩 →",
     playing: "正在玩",
-    soon: "即将推出",
     names: { spot: "找不同", emotion: "读懂情绪", switch: "切换规则", nback: "往回记", memory: "记住亮灯顺序", gonogo: "停下来想一想", stroop: "分辨颜色与文字", breathing: "掌握呼吸节奏", tidy: "物归原处", fish: "盯住真的鱼", pattern: "找出下一个图案", robot: "编写小程序" },
   },
 });
 
-type CardsProps =
-  | { age: Age; selected?: never; onSelect?: never; playable?: never }
-  | { age?: never; selected: CardId; onSelect: (id: CardId) => void; playable: readonly string[] };
-
-/** The game cards. With `age` they link to the static games; with `onSelect` they pick a game on the page
-    (only the `playable` ones; the rest show "coming soon"). */
-export function GameCards({ age, selected, onSelect, playable }: CardsProps) {
+/** The game cards; each picks a game to play on the page. */
+export function GameCards({ selected, onSelect }: { selected: CardId; onSelect: (id: CardId) => void }) {
   const t = T[useLocale()];
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-[repeat(auto-fill,minmax(200px,1fr))] sm:gap-4">
       {GAMES.map((g) => {
         const on = g.id === selected;
-        const off = !!playable && !playable.includes(g.id);
-        const body = (
-          <>
+        return (
+          <button
+            key={g.id}
+            type="button"
+            aria-pressed={on}
+            onClick={() => onSelect(g.id)}
+            className={`flex h-full cursor-pointer flex-col items-center gap-1.5 rounded-2xl border bg-surface px-3 pt-5 pb-4 text-center transition sm:px-4 ${on ? "border-brand bg-brand-tint ring-1 ring-brand" : "border-line hover:border-brand"}`}
+          >
             <span className="rounded-full bg-sun-tint px-3 py-0.5 text-xs font-semibold text-sun">{g.pillar}</span>
             <svg viewBox="0 0 48 48" className="my-1.5 size-12 text-orange sm:size-14" aria-hidden="true" {...ICON}>
               {g.icon}
             </svg>
             <span className="font-display font-semibold leading-snug text-ink">{g.name}</span>
             <span className="text-[0.875rem] text-soft sm:text-[0.9375rem]">{t.names[g.id]}</span>
-            <span className={`mt-auto pt-1.5 text-[0.875rem] font-medium ${off ? "text-soft" : on ? "text-brand" : "text-orange"}`}>
-              {off ? t.soon : on ? t.playing : t.play}
-            </span>
-          </>
-        );
-        const cls = "flex h-full flex-col items-center gap-1.5 rounded-2xl border bg-surface px-3 pt-5 pb-4 text-center no-underline transition sm:px-4";
-        if (off) {
-          return (
-            <div key={g.id} aria-disabled="true" className={`${cls} border-line opacity-55`}>
-              {body}
-            </div>
-          );
-        }
-        if (onSelect) {
-          return (
-            <button
-              key={g.id}
-              type="button"
-              aria-pressed={on}
-              onClick={() => onSelect(g.id)}
-              className={`${cls} cursor-pointer ${on ? "border-brand bg-brand-tint ring-1 ring-brand" : "border-line hover:border-brand"}`}
-            >
-              {body}
-            </button>
-          );
-        }
-        // Static pages in public/brain-gym, not Next routes, so a plain <a> rather than next/link.
-        return (
-          <a key={g.id} href={`/brain-gym/games/${g.page}.html?age=${age}`} className={`${cls} border-line hover:border-brand hover:shadow-sm`}>
-            {body}
-          </a>
+            <span className={`mt-auto pt-1.5 text-[0.875rem] font-medium ${on ? "text-brand" : "text-orange"}`}>{on ? t.playing : t.play}</span>
+          </button>
         );
       })}
     </div>
@@ -130,6 +99,9 @@ export function GameCards({ age, selected, onSelect, playable }: CardsProps) {
 export function BrainGym() {
   const t = T[useLocale()];
   const [age, setAge] = useState<Age>("g5");
+  const [card, setCard] = useState<CardId>("memory");
+  const game = GAMES.find((g) => g.id === card)!;
+  const panel = useRef<HTMLElement>(null);
 
   return (
     <section className="py-12 md:py-16">
@@ -152,7 +124,17 @@ export function BrainGym() {
         ))}
       </div>
 
-      <GameCards age={age} />
+      <GameCards
+        selected={card}
+        onSelect={(c) => {
+          setCard(c);
+          panel.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }}
+      />
+      <section ref={panel} className="panel mt-6 scroll-mt-24">
+        <h2 className="text-2xl font-semibold">{game.name}</h2>
+        <EmbeddedGame page={card} age={age} title={game.name} />
+      </section>
     </section>
   );
 }

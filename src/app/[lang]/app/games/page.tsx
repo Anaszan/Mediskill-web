@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
 import { GameHub } from "@/components/games/GameHub";
 import { getFamily } from "@/lib/data";
-import { bkkParts, fmtDate, fmtTime } from "@/lib/format";
+import { ageOf, bkkParts, fmtDate, fmtTime } from "@/lib/format";
 import { dict } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { requireUser } from "@/lib/supabase/server";
@@ -52,6 +52,9 @@ const T = dict({
   },
 });
 
+/** Age → the static games' age group (public/brain-gym/js/config.js: g1 4–6, g2 7–9, g3 10–12, g4 13–17, g5 18–59, g6 60+). */
+const staticAge = (a: number) => (a <= 6 ? "g1" : a <= 9 ? "g2" : a <= 12 ? "g3" : a <= 17 ? "g4" : a <= 59 ? "g5" : "g6");
+
 // Per-user data read at request time (login, role, Bangkok clock), so navigation waits for it.
 export const instant = false;
 
@@ -92,7 +95,7 @@ export default async function AppGamesPage({ searchParams }: PageProps<"/[lang]/
         <ChildSwitcher kids={kids} current={current} base="/app/games" />
       </PageHead>
 
-      <GameHub onSave={save} locked={left === 0 ? t.locked(current.daily_limit_min) : null} />
+      <GameHub onSave={save} locked={left === 0 ? t.locked(current.daily_limit_min) : null} age={staticAge(ageOf(current.birth_year))} />
 
       <section className="panel mt-6">
         <h2 className="text-xl font-semibold">{t.history}</h2>

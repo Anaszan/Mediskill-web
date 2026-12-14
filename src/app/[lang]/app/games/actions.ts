@@ -13,11 +13,14 @@ const T = dict({
 });
 
 const UUID = /^[0-9a-f-]{36}$/i;
-const CODES = new Set<GameRun["code"]>(["memory_sequence", "go_no_go", "stroop", "breathing_bubble", "pattern_next"]);
+const CODES = new Set<GameRun["code"]>([
+  "memory_sequence", "go_no_go", "stroop", "breathing_bubble", "pattern_next",
+  "spot_difference", "emotion_reader", "rule_switch", "n_back", "tidy_room", "focus_fish", "code_robot",
+]);
 const int = (v: unknown, min: number, max: number) => typeof v === "number" && Number.isInteger(v) && v >= min && v <= max;
 
 /** Saves one finished round. RLS only lets a parent insert rows for their own child. */
-export async function saveGameSession(childId: string, run: GameRun): Promise<string> {
+export async function saveGameSession(childId: string, run: GameRun): Promise<{ ok: boolean; text: string }> {
   const t = T[await actionLocale()];
   if (
     !UUID.test(childId) ||
@@ -28,12 +31,12 @@ export async function saveGameSession(childId: string, run: GameRun): Promise<st
     (run.accuracy != null && !int(run.accuracy, 0, 100)) ||
     (run.reaction_ms != null && !int(run.reaction_ms, 0, 60000))
   ) {
-    return t.invalid;
+    return { ok: false, text: t.invalid };
   }
 
   const { supabase } = await requireUser();
   const { data: game } = await supabase.from("games").select("id").eq("code", run.code).maybeSingle();
-  if (!game) return t.noGame;
+  if (!game) return { ok: false, text: t.noGame };
 
   const { error } = await supabase.from("game_sessions").insert({
     child_id: childId,
@@ -44,8 +47,8 @@ export async function saveGameSession(childId: string, run: GameRun): Promise<st
     reaction_ms: run.reaction_ms,
     duration_s: run.duration_s,
   });
-  if (error) return t.failed;
+  if (error) return { ok: false, text: t.failed };
 
   revalidateAll("/app/games");
-  return t.saved;
+  return { ok: true, text: t.saved };
 }
