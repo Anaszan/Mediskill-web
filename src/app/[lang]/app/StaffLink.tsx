@@ -3,7 +3,7 @@ import { getLocale } from "@/lib/locale";
 import { createClient } from "@/lib/supabase/server";
 
 const T = {
-  th: { admin: "หลังบ้าน", teacher: "หน้าครู" },
+  th: { admin: "Admin", teacher: "หน้าครู" },
   en: { admin: "Admin", teacher: "Teacher" },
   zh: { admin: "管理后台", teacher: "老师页面" },
 };
