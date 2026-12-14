@@ -9,7 +9,7 @@ export const LINE_URL = "https://line.me/R/ti/p/@meditskill";
 
 const T = dict({
   th: {
-    nav: [["/courses", "หลักสูตร"], ["/games", "เกมฝึกสมาธิ"], ["/report-6i", "รายงาน 6-I"], ["/about", "เกี่ยวกับเรา"]],
+    nav: [["/courses", "หลักสูตร"], ["/games", "เกมฝึกทักษะสมาธิ"], ["/report-6i", "รายงาน 6-I"], ["/about", "เกี่ยวกับเรา"]],
     main: "เมนูหลัก",
     open: "เปิดเมนู",
     login: "เข้าสู่ระบบ",
@@ -51,8 +51,8 @@ export async function SiteHeader() {
             <Link key={href} href={href} className="hidden font-medium whitespace-nowrap text-soft hover:text-ink xl:inline">{label}</Link>
           ))}
           <LanguageSwitcher />
-          <Link href="/login" className="btn-ghost hidden sm:inline-flex">{t.login}</Link>
-          <Link href="/trial" className="btn-primary hidden sm:inline-flex">{t.trial}</Link>
+          <Link href="/login" className="btn-ghost hidden whitespace-nowrap sm:inline-flex">{t.login}</Link>
+          <Link href="/trial" className="btn-primary hidden whitespace-nowrap sm:inline-flex">{t.trial}</Link>
           <details className="relative xl:hidden">
             <summary className="btn-ghost list-none px-3 [&::-webkit-details-marker]:hidden" aria-label={t.open}>
               <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">

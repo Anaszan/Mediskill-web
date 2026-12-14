@@ -21,7 +21,7 @@ type Row = {
 
 const T = dict({
   th: {
-    title: "เกมฝึกสมาธิ",
+    title: "เกมฝึกทักษะสมาธิ",
     noKids: "ยังไม่มีผู้เรียนในบัญชีนี้ เพิ่มได้ที่หน้าภาพรวม",
     sub: (n: string, used: number, left: number, max: number) => `${n} เล่นวันนี้ไปแล้ว ${used} นาที เหลือ ${left} จาก ${max} นาที`,
     locked: (max: number) => `ครบเวลาเล่นของวันนี้แล้ว (${max} นาที) พรุ่งนี้มาเล่นต่อนะ`,

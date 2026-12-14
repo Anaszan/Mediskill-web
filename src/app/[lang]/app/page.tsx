@@ -55,7 +55,7 @@ const T = dict({
     count: (n: number) => `${n} คาบ`,
     baht: (n: string) => `${n} บาท`,
     enroll: (c: string) => `ลงทะเบียน ${c}`,
-    bundle: (p: string) => `ซื้อ Bundle Level 1–3 · ${p} บาท`,
+    bundle: (p: string) => `ซื้อ Bundle ระดับ 1–3 · ${p} บาท`,
   },
   en: {
     title: "Overview",

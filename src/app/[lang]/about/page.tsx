@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { PageHero, SectionHead } from "@/components/SectionHead";
+import { CursorGlow } from "@/components/CursorGlow";
+import { Sphere } from "@/components/Logo";
+import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { LINE_URL, SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { dict } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
@@ -11,18 +13,18 @@ const T = dict({
     title: "เกี่ยวกับเรา",
     desc: "MeditSkill ศูนย์พัฒนาทักษะสมาธิสำหรับทุกวัย ทีมครู PAC'C และคณะที่ปรึกษาด้านจิตวิทยา",
     eyebrow: "เกี่ยวกับ MeditSkill",
-    hero: "สมาธิ คือ นวัตกรรมของชีวิต",
-    heroText: "MeditSkill ศูนย์พัฒนาทักษะสมาธิเมดิทสกิล สอนทุกวัย ตั้งแต่เด็กจนถึงวัยเกษียณ ด้วยหลักสูตร PAC'C ที่พัฒนาจากผลการวิจัยระดับโลกจากประเทศญี่ปุ่น ผสมการฝึกในห้อง ออนไลน์สด และเกมที่บ้าน แล้ววัดผลให้ผู้ปกครองเห็นจริงทุกเดือน",
+    hero: "MeditSkill เมดิสกิล นวัตกรรมชีวิต",
+    heroText: "MeditSkill ศูนย์พัฒนาทักษะเมดิทสกิล สอนทุกวัย ตั้งแต่เด็กจนถึงวัยเกษียณ ด้วยหลักสูตร PAC'C ที่พัฒนาจากผลการวิจัยระดับโลกจากประเทศญี่ปุ่น ผสมการฝึกในห้อง ออนไลน์สด และเกมที่บ้าน แล้ววัดผลให้ผู้ปกครองเห็นจริงทุกเดือน",
     values: [
       ["ฝึกทักษะ ไม่ใช่รักษา", "เราเป็นศูนย์ฝึกทักษะสมาธิ ถ้าพบสัญญาณที่ควรพบผู้เชี่ยวชาญ ครูจะแจ้งผู้ปกครองและแนะนำการส่งต่อ"],
       ["แข่งกับตัวเองเมื่อวาน", "ไม่จัดอันดับผู้เรียน ไม่มีกระดานคะแนนสาธารณะ รายงานเทียบกับเดือนก่อนของผู้เรียนคนนั้นเท่านั้น"],
       ["เก็บข้อมูลเท่าที่จำเป็น", "เก็บแค่ชื่อเล่นกับปีเกิดของผู้เรียน ตาม PDPA และขอลบข้อมูลได้ทุกเมื่อ"],
     ],
     teachersTitle: "ครูผู้สอนและที่ปรึกษา",
-    teachersText: "ดูแลการสอนและมาตรฐานหลักสูตร PAC'C ทุกเลเวล",
+    teachersText: "ดูแลการสอนและมาตรฐานหลักสูตร PAC'C ทุกระดับ",
     director: "ดร.อธิวัฒน์ ธนพัฒน์ธัญโชติ",
     directorRole: "ผู้อำนวยการ · ผู้สอน",
-    directorText: "สอนและดูแลหลักสูตรสมาธิ PAC'C ทั้ง 3 เลเวล ทั้งที่ศูนย์และออนไลน์ ร่วมกำหนดเกณฑ์วัดผล 6-I และให้คำแนะนำผู้เรียนและครอบครัวในการประชุมรายเดือน",
+    directorText: "สอนและดูแลหลักสูตรสมาธิ PAC'C ทั้ง 3 ระดับ ทั้งที่ศูนย์และออนไลน์ ร่วมกำหนดเกณฑ์วัดผล 6-I และให้คำแนะนำผู้เรียนและครอบครัวในการประชุมรายเดือน",
     teamTitle: "ทีมของเรา",
     teamText: "ทุกฝ่ายทำงานร่วมกันเพื่อให้ผู้เรียนทุกวัยฝึกได้ต่อเนื่อง และเห็นผลจริง",
     team: [
@@ -34,10 +36,10 @@ const T = dict({
     advisorsTitle: "คณะที่ปรึกษาประจำหลักสูตร",
     advisorsText: "ประชุมทบทวนหลักสูตรทุกไตรมาส และสุ่มตรวจรายงาน 6-I ทุกเดือน",
     advisors: [
-      ["Level 1 · Awareness", "นักจิตวิทยาพัฒนาการ", "ดูความเหมาะสมของกิจกรรมตามวัย และคัดกรองผู้เรียนที่ควรส่งต่อผู้เชี่ยวชาญ"],
-      ["Level 2 · Skill Building", "นักจิตวิทยาการศึกษา / นักประสาทวิทยาศาสตร์การรับรู้", "ตรวจเกมฝึกสมอง การแปลผลคลื่นสมอง และเกณฑ์ด้าน EF และ IQ"],
-      ["Level 3 · Habit & Mastery", "โค้ชภาวะผู้นำ และผู้เชี่ยวชาญ Creative Computing", "ดูแล peer coaching โปรเจกต์ Scratch/Python และแนวคิด Seiso/Monozukuri"],
-      ["ทุกเลเวล", "นักจิตวิทยาคลินิก และที่ปรึกษา PDPA", "รับเคสพิเศษและการส่งต่อ ดูแลจริยธรรมและความเป็นส่วนตัวของข้อมูล"],
+      ["ระดับ 1 · ตระหนักรู้", "นักจิตวิทยาพัฒนาการ", "ดูความเหมาะสมของกิจกรรมตามวัย และคัดกรองผู้เรียนที่ควรส่งต่อผู้เชี่ยวชาญ"],
+      ["ระดับ 2 · สร้างทักษะ", "นักจิตวิทยาการศึกษา / นักประสาทวิทยาศาสตร์การรับรู้", "ตรวจเกมฝึกสมอง การแปลผลคลื่นสมอง และเกณฑ์ด้าน EF และ IQ"],
+      ["ระดับ 3 · นิสัยและความเชี่ยวชาญ", "โค้ชภาวะผู้นำ และผู้เชี่ยวชาญ Creative Computing", "ดูแล peer coaching โปรเจกต์ Scratch/Python และแนวคิด Seiso/Monozukuri"],
+      ["ทุกระดับ", "นักจิตวิทยาคลินิก และที่ปรึกษา PDPA", "รับเคสพิเศษและการส่งต่อ ดูแลจริยธรรมและความเป็นส่วนตัวของข้อมูล"],
     ],
     contact: "ติดต่อเรา",
     contactTitle: "อยากลองเรียนก่อน?",
@@ -123,6 +125,21 @@ const T = dict({
   },
 });
 
+const SPECKS = Array.from({ length: 20 }, (_, i) => ({ left: `${(i * 43) % 100}%`, size: 2 + (i % 3), dur: `${10 + ((i * 7) % 9)}s`, delay: `${-i * 1.2}s` }));
+// One stroke icon per team (teachers, academics, learner care, technology), drawn on a 24-unit grid
+const TEAM_ICONS = [
+  "M12 4a3 3 0 1 1 0 6 3 3 0 0 1 0-6ZM5 20a7 7 0 0 1 14 0",
+  "M4 6.5 12 3l8 3.5-8 3.5-8-3.5ZM7 8v5c0 1.7 2.2 3 5 3s5-1.3 5-3V8M20 6.5V12",
+  "M4 5h16v11H9l-5 4V5ZM8 10h8M8 13h5",
+  "M8 7 3 12l5 5M16 7l5 5-5 5M13.5 5l-3 14",
+];
+// Advisor rows: sphere size per level; the last row ("every level") gets a ring instead
+const ADVISOR_SIZE = [26, 36, 46, 0];
+// shortcut: sample Unsplash photos (free license), hotlinked; swap in the center's own team and classroom photos
+const TEAM_PHOTOS = ["1761604478724-13fe879468cf", "1517048676732-d65bc937f952", "1766066014237-00645c74e9c6", "1629904853893-c2c8981a1dc5"];
+const CENTER_PHOTOS = ["1769095212439-fee82c0386a7", "1588075592405-d3d4f0846961", "1758274525122-25d1fa65d256", "1536148935331-408321065b18"];
+const unsplash = (id: string, w: number, h: number) => `https://images.unsplash.com/photo-${id}?w=${w}&h=${h}&fit=crop&auto=format&q=72`;
+
 export async function generateMetadata(): Promise<Metadata> {
   const t = T[await getLocale()];
   return { title: t.title, description: t.desc };
@@ -131,74 +148,211 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AboutPage() {
   const t = T[await getLocale()];
   return (
-    <>
+    <div className="theme-dark page-glow flex-1 bg-bg text-ink">
+      <CursorGlow />
       <SiteHeader />
-      <main className="wrap">
-        <PageHero eyebrow={t.eyebrow} title={t.hero} text={t.heroText} />
 
-        <section className="grid gap-4 md:grid-cols-3">
-          {t.values.map(([title, d]) => (
-            <article key={title} className="panel">
-              <span className="h-1 w-10 rounded-full bg-orange" aria-hidden="true" />
-              <h2 className="text-xl font-semibold">{title}</h2>
-              <p className="text-[0.9375rem] text-soft">{d}</p>
-            </article>
-          ))}
-        </section>
-
-        <section className="py-14">
-          <SectionHead title={t.teachersTitle} text={t.teachersText} />
-          <article className="grid overflow-hidden rounded-2xl border border-line bg-surface sm:grid-cols-[240px_1fr]">
-            <Image
-              src="/team/athiwat.webp"
-              alt={t.director}
-              width={1199}
-              height={1312}
-              sizes="(min-width: 640px) 240px, 100vw"
-              className="aspect-[3/4] h-full w-full object-cover object-[62%_top] max-sm:max-h-[360px]"
-              priority
-            />
-            <div className="grid content-center gap-3 p-6 md:p-8">
-              <span className="pill-ok w-fit">{t.directorRole}</span>
-              <h3 className="text-[clamp(22px,2.6vw,28px)] font-semibold">{t.director}</h3>
-              <p className="text-[0.9375rem] text-soft">{t.directorText}</p>
-            </div>
-          </article>
-        </section>
-
-        <section className="pb-14">
-          <SectionHead title={t.teamTitle} text={t.teamText} />
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {t.team.map(([title, d]) => (
-              <article key={title} className="panel">
-                <h3 className="text-lg font-semibold">{title}</h3>
-                <p className="text-[0.9375rem] text-soft">{d}</p>
-              </article>
+      <main>
+        {/* Hero: the motto stacked one word per line (the linking word outlined) beside a meditation orb that sends out slow ripples, with the three values floating round it */}
+        <section className="band-dark relative isolate overflow-hidden">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+            {SPECKS.map((s) => (
+              <span key={s.left + s.delay} className="absolute -bottom-4 animate-[speck-up_linear_infinite] rounded-full bg-[#FFBA77] shadow-[0_0_8px_#FF8319]" style={{ left: s.left, width: s.size, height: s.size, animationDuration: s.dur, animationDelay: s.delay }} />
             ))}
           </div>
-        </section>
-
-        <section className="pb-14">
-          <SectionHead title={t.advisorsTitle} text={t.advisorsText} />
-          <div className="grid gap-4 md:grid-cols-2">
-            {t.advisors.map(([lvl, who, what]) => (
-              <article key={lvl} className="panel">
-                <span className="pill-ok w-fit">{lvl}</span>
-                <h3 className="text-lg font-semibold">{who}</h3>
-                <p className="text-[0.9375rem] text-soft">{what}</p>
-              </article>
-            ))}
-          </div>
-        </section>
-
-        <section id="contact" className="scroll-mt-20 pb-6">
-          <div className="grid gap-6 rounded-2xl border border-line bg-surface p-6 md:grid-cols-[1fr_auto] md:items-center md:p-8">
+          <div className="wrap-wide grid min-h-[calc(100svh-73px)] items-center gap-14 py-16 lg:grid-cols-[1.25fr_1fr]">
             <div>
-              <span className="eyebrow">{t.contact}</span>
-              <h2 className="mt-3.5 text-[clamp(22px,2.6vw,28px)] font-semibold">{t.contactTitle}</h2>
-              <p className="mt-2 text-[0.9375rem] text-soft">{t.contactText}</p>
+              <span className="kicker animate-[rise_0.8s_cubic-bezier(0.2,0.7,0.2,1)_backwards]">{t.eyebrow}</span>
+              <h1 className="mt-6 text-[clamp(44px,5.8vw,92px)] leading-[1.15] font-bold">
+                {t.hero.split(" ").map((w, i) => (
+                  <span
+                    key={w + i}
+                    className={`block w-fit whitespace-nowrap animate-[word-in_1s_cubic-bezier(0.2,0.7,0.2,1)_backwards] ${i % 2 ? "text-transparent [-webkit-text-stroke:2px_#FDA85A]" : "text-gradient"}`}
+                    style={{ animationDelay: `${0.25 + i * 0.22}s` }}
+                  >
+                    {w}
+                  </span>
+                ))}
+              </h1>
+              <span aria-hidden="true" className="mt-8 block h-1 w-28 origin-left animate-[draw-x_1.2s_1.1s_cubic-bezier(0.2,0.7,0.2,1)_backwards] rounded-full bg-[linear-gradient(90deg,#F27A12,#FFC94D)]" />
+              <p className="mt-8 max-w-[34em] animate-[rise_0.9s_1.3s_cubic-bezier(0.2,0.7,0.2,1)_backwards] text-lg leading-relaxed text-white/75">{t.heroText}</p>
             </div>
-            <div className="flex flex-wrap gap-3">
+
+            <div aria-hidden="true" className="relative mx-auto aspect-square w-full max-w-[540px] animate-[fade-in_1.4s_0.3s_ease-out_both]">
+              {/* Ripples: four rings leave the orb in turn, like a slow breath */}
+              {[0, 1, 2, 3].map((n) => (
+                <span key={n} className="absolute inset-[30%] animate-[ring-pulse_6s_ease-out_infinite] rounded-full border border-[#FDA85A]/60" style={{ animationDelay: `${n * 1.5}s` }} />
+              ))}
+              <span className="absolute inset-[4%] animate-[orbit_50s_linear_infinite] rounded-full border border-dashed border-[#FDA85A]/20" />
+              <span className="absolute inset-[18%] animate-[orb-breathe_6s_ease-in-out_infinite] rounded-full bg-[radial-gradient(closest-side,rgb(242_122_18/.45),transparent)] blur-2xl" />
+              {/* The logo's own sphere, so the orb matches the brand mark */}
+              <span className="absolute inset-[30%] rounded-full shadow-[0_0_90px_rgba(255,131,25,.65)]">
+                <Sphere className="size-full" id="about-orb" />
+              </span>
+              {/* The three values as glass chips floating at different corners */}
+              {t.values.map(([title], i) => (
+                <span
+                  key={title}
+                  className={`absolute animate-[rise_0.8s_cubic-bezier(0.2,0.7,0.2,1)_backwards] ${["top-[10%] left-0 lg:-left-[4%]", "top-[46%] right-0 lg:-right-[6%]", "bottom-[8%] left-[6%]"][i]}`}
+                  style={{ animationDelay: `${1.4 + i * 0.25}s` }}
+                >
+                  <span className="flex animate-[orb-float_6s_ease-in-out_infinite] items-center gap-2.5 rounded-2xl border border-white/15 bg-[#0b1036]/75 px-4 py-2.5 text-[15px] font-semibold whitespace-nowrap shadow-[0_14px_40px_-12px_rgba(0,0,0,.7)] backdrop-blur-md" style={{ animationDelay: `${i * -2}s` }}>
+                    <span className="grid size-6 place-items-center rounded-full bg-[#FDA85A] font-display text-xs font-bold text-[#2a1600]">{i + 1}</span>
+                    {title}
+                  </span>
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Values: three cards, each with a giant outlined number and an orange rule that draws in */}
+        <section className="band-dark py-20 md:py-28">
+          <div className="wrap-wide reveal">
+            <div className="reveal-group grid gap-5 md:grid-cols-3">
+              {t.values.map(([title, d], i) => (
+                <article key={title} className="group relative isolate flex flex-col gap-4 overflow-hidden rounded-3xl border border-white/10 bg-white/[.03] p-7 transition duration-500 hover:-translate-y-1.5 hover:border-[#FDA85A]/50 hover:shadow-[0_30px_70px_-30px_rgba(242,122,18,.6)]">
+                  <span aria-hidden="true" className="absolute -top-6 -right-2 -z-10 font-display text-[140px] leading-none font-bold text-transparent opacity-50 transition duration-500 [-webkit-text-stroke:1px_rgb(253_168_90/.45)] group-hover:opacity-100">
+                    0{i + 1}
+                  </span>
+                  <span aria-hidden="true" className="draw-x h-1 w-12 rounded-full bg-[linear-gradient(90deg,#F27A12,#FFC94D)]" style={{ animationDelay: `${0.4 + i * 0.15}s` }} />
+                  <h2 className="text-[clamp(20px,2vw,24px)] font-semibold">{title}</h2>
+                  <p className="text-[0.9375rem] text-white/70">{d}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Center photos: a staggered strip, every other photo set lower; each one zooms gently on hover */}
+        <section aria-hidden="true" className="band-dark pb-8">
+          <div className="wrap-wide reveal">
+            <div className="reveal-group grid grid-cols-2 gap-4 md:gap-5 lg:grid-cols-4">
+              {CENTER_PHOTOS.map((id, i) => (
+                <div key={id} className={`group relative overflow-hidden rounded-[28px] border border-white/10 shadow-[0_30px_70px_-30px_rgba(0,0,0,.8)] ${i % 2 ? "lg:mt-16" : ""}`}>
+                  {/* eslint-disable-next-line @next/next/no-img-element -- sample hotlinked photo */}
+                  <img src={unsplash(id, 600, 760)} alt="" loading="lazy" className="aspect-[4/5] w-full object-cover transition duration-700 group-hover:scale-105" />
+                  <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgb(7_11_36/.65))]" />
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Director: photo in a glowing frame with an orbit ring behind it */}
+        <section className="band-dark py-20 md:py-28">
+          <div className="wrap-wide reveal">
+            <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+              <h2 className="text-[clamp(28px,3.6vw,48px)] leading-[1.35] font-semibold">{t.teachersTitle}</h2>
+              <p className="max-w-[30em] text-white/65">{t.teachersText}</p>
+            </div>
+            <article className="grid items-center gap-10 md:grid-cols-[minmax(240px,380px)_1fr] md:gap-16">
+              <div className="relative mx-auto w-full max-w-[380px]">
+                <span aria-hidden="true" className="absolute -inset-6 animate-[orbit_30s_linear_infinite] rounded-full border border-dashed border-[#FDA85A]/30" />
+                <span aria-hidden="true" className="absolute inset-[10%] animate-[orb-breathe_6s_ease-in-out_infinite] rounded-full bg-[radial-gradient(closest-side,rgb(242_122_18/.5),transparent)] blur-xl" />
+                <div className="relative overflow-hidden rounded-[32px] border border-[#FDA85A]/40 shadow-[0_30px_80px_-20px_rgba(242,122,18,.55)]">
+                  <Image
+                    src="/team/athiwat.webp"
+                    alt={t.director}
+                    width={1199}
+                    height={1312}
+                    sizes="(min-width: 768px) 380px, 100vw"
+                    className="aspect-[4/5] w-full object-cover object-[62%_top]"
+                    priority
+                  />
+                  <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-1/3 bg-[linear-gradient(transparent,rgb(7_11_36/.7))]" />
+                </div>
+              </div>
+              <div>
+                <span className="inline-block rounded-full border border-[#FDA85A]/40 bg-[#FDA85A]/10 px-4 py-1.5 text-sm font-medium text-[#FFC994]">{t.directorRole}</span>
+                <h3 className="mt-5 text-[clamp(28px,3.4vw,44px)] leading-tight font-bold">{t.director}</h3>
+                <span aria-hidden="true" className="draw-x mt-6 block h-0.5 w-24 bg-[linear-gradient(90deg,#F27A12,transparent)]" />
+                <p className="mt-6 max-w-[36em] text-[17px] leading-relaxed text-white/75">{t.directorText}</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        {/* Team: four cards hanging off a line that draws across */}
+        <section className="band-dark py-20 md:py-28">
+          <div className="wrap-wide reveal">
+            <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+              <h2 className="text-[clamp(28px,3.6vw,48px)] leading-[1.35] font-semibold">{t.teamTitle}</h2>
+              <p className="max-w-[30em] text-white/65">{t.teamText}</p>
+            </div>
+            <div className="relative">
+              <span aria-hidden="true" className="draw-x absolute top-8 right-[12.5%] left-[12.5%] hidden h-0.5 bg-[linear-gradient(90deg,#FDA85A,#FFC94D,#FDA85A)] shadow-[0_0_10px_#F27A12] lg:block" />
+              <div className="reveal-group grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+                {t.team.map(([title, d], i) => (
+                  <article key={title} className="group relative flex flex-col items-center gap-4 text-center">
+                    <span className="relative z-10 grid size-16 place-items-center rounded-full border-2 border-[#FDA85A] bg-[#0b1036] text-[#FFC994] shadow-[0_0_24px_rgba(242,122,18,.5)] transition duration-500 group-hover:scale-110 group-hover:bg-[#FDA85A] group-hover:text-[#2a1600]">
+                      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-7" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                        <path d={TEAM_ICONS[i]} />
+                      </svg>
+                    </span>
+                    <div className="w-full flex-1 overflow-hidden rounded-3xl border border-white/10 bg-white/[.03] transition duration-300 group-hover:-translate-y-1 group-hover:border-[#FDA85A]/45">
+                      {/* Masked (not overlaid) so the photo fades into the translucent card without a seam line */}
+                      <div className="relative overflow-hidden [mask-image:linear-gradient(180deg,#000_45%,transparent)]">
+                        {/* eslint-disable-next-line @next/next/no-img-element -- sample hotlinked photo */}
+                        <img src={unsplash(TEAM_PHOTOS[i], 640, 420)} alt="" loading="lazy" className="aspect-[3/2] w-full object-cover transition duration-700 group-hover:scale-105" />
+                      </div>
+                      <div className="p-6 pt-4">
+                        <h3 className="text-lg font-semibold">{title}</h3>
+                        <p className="mt-2 text-[0.9375rem] text-white/65">{d}</p>
+                      </div>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Advisors: one row per level, the sphere growing with the level; "every level" is a ring that holds them all */}
+        <section className="band-dark py-20 md:py-28">
+          <div className="wrap-wide reveal">
+            <div className="mb-12 flex flex-wrap items-end justify-between gap-6">
+              <h2 className="text-[clamp(28px,3.6vw,48px)] leading-[1.35] font-semibold">{t.advisorsTitle}</h2>
+              <p className="max-w-[30em] text-white/65">{t.advisorsText}</p>
+            </div>
+            <ol className="reveal-group grid gap-4">
+              {t.advisors.map(([lvl, who, what], i) => (
+                <li key={lvl} className="group grid items-center gap-5 rounded-3xl border border-white/10 bg-white/[.03] p-6 transition duration-500 hover:border-[#FDA85A]/50 hover:bg-white/[.05] md:grid-cols-[72px_1fr_1.3fr] md:gap-8 md:p-7">
+                  <span aria-hidden="true" className="grid size-[72px] place-items-center">
+                    {ADVISOR_SIZE[i] ? (
+                      <span className="rounded-full bg-[radial-gradient(circle_at_38%_30%,#FFF4E6,#FDA85A_45%,#F27A12)] shadow-[0_0_24px_rgba(242,122,18,.55)] transition duration-500 group-hover:scale-125" style={{ width: ADVISOR_SIZE[i], height: ADVISOR_SIZE[i] }} />
+                    ) : (
+                      <span className="size-[54px] animate-[orbit_12s_linear_infinite] rounded-full border-2 border-dashed border-[#FDA85A] shadow-[0_0_20px_rgba(242,122,18,.4)]" />
+                    )}
+                  </span>
+                  <div>
+                    <span className="font-display text-sm font-semibold tracking-wide text-[#FDA85A]">{lvl}</span>
+                    <h3 className="mt-1 text-lg leading-snug font-semibold">{who}</h3>
+                  </div>
+                  <p className="text-[0.9375rem] text-white/70">{what}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Contact: giant outlined words drift past behind a breathing glow */}
+        <section id="contact" className="band-dark relative isolate scroll-mt-20 overflow-hidden py-24 md:py-32">
+          <div aria-hidden="true" className="marquee absolute inset-x-0 top-1/2 -z-10 -translate-y-1/2 [mask-image:none]">
+            <div className="marquee-track gap-12">
+              {[0, 1].map((k) => (
+                <span key={k} className="font-display text-[clamp(64px,11vw,170px)] leading-none font-bold whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgb(253_168_90/.3)]">
+                  MeditSkill · PAC&apos;C · 6-I ·
+                </span>
+              ))}
+            </div>
+          </div>
+          <div className="wrap-wide reveal relative grid place-items-center text-center">
+            <span aria-hidden="true" className="absolute top-1/2 left-1/2 -z-10 size-[440px] -translate-1/2 animate-[orb-breathe_5s_ease-in-out_infinite] rounded-full bg-[radial-gradient(closest-side,rgb(242_122_18/.4),transparent)]" />
+            <span className="kicker">{t.contact}</span>
+            <h2 className="mt-4 text-[clamp(28px,3.8vw,52px)] leading-[1.3] font-semibold">{t.contactTitle}</h2>
+            <p className="mt-4 max-w-[34em] text-white/75">{t.contactText}</p>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link href="/trial" className="btn-primary">{t.trial}</Link>
               <a href={LINE_URL} target="_blank" rel="noopener noreferrer" className="btn-ghost">{t.line}</a>
             </div>
@@ -206,6 +360,7 @@ export default async function AboutPage() {
         </section>
       </main>
       <SiteFooter />
-    </>
+      <RevealOnScroll />
+    </div>
   );
 }

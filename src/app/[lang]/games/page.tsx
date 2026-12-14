@@ -7,8 +7,8 @@ import { getLocale } from "@/lib/locale";
 
 const T = dict({
   th: {
-    title: "เกมฝึกสมาธิ",
-    desc: "ลองเล่นเกมฝึกสมาธิของ MeditSkill ฟรี: Breathing Bubble, Memory Sequence, Go/No-Go, Color-Word Stroop และ Pattern Next",
+    title: "เกมฝึกทักษะสมาธิ",
+    desc: "ลองเล่นเกมฝึกทักษะสมาธิของ MeditSkill ฟรี: Breathing Bubble, Memory Sequence, Go/No-Go, Color-Word Stroop และ Pattern Next",
     heroText: "แต่ละเกมฝึกทักษะคนละด้านในรายงาน 6-I ลองเล่นได้เลยตรงนี้ หน้านี้ไม่บันทึกคะแนน",
     keep: "อยากเก็บคะแนนเข้ารายงานของคุณ?",
     keepLink: "เข้าสู่ระบบแล้วเล่นในแอป",

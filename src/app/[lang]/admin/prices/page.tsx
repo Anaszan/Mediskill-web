@@ -8,7 +8,7 @@ import { PriceForm } from "./PriceForm";
 const T = dict({
   th: {
     title: "ราคา", sub: "ราคาใหม่ใช้กับบิลที่สร้างหลังจากนี้ บิลเดิมไม่เปลี่ยน",
-    courses: "คอร์สรายเลเวล", hours: (n: number) => `${n} ชั่วโมง`, packages: "แพ็กเกจ",
+    courses: "คอร์สรายระดับ", hours: (n: number) => `${n} ชั่วโมง`, packages: "แพ็กเกจ",
     unit: { one_time: "จ่ายครั้งเดียว", month: "ต่อเดือน", classroom: "ต่อห้อง" } as Record<string, string>,
     note: "หน้าเว็บหลักยังแสดงราคาที่เขียนไว้ในโค้ด ถ้าเปลี่ยนราคาที่นี่ ต้องแก้หน้าแรกให้ตรงกันด้วย",
   },

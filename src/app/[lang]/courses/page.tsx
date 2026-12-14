@@ -11,13 +11,14 @@ import { getLocale } from "@/lib/locale";
 const T = dict({
   th: {
     title: "หลักสูตร PAC'C",
-    desc: "หลักสูตรสมาธิ PAC'C จากผลการวิจัยระดับโลกจากญี่ปุ่น สำหรับทุกวัย 3 เลเวล 10–50 ชั่วโมง เรียนแบบ Hybrid ที่ศูนย์ ออนไลน์สด และฝึกที่บ้าน",
-    hero: "ฝึกสมาธิ 3 เลเวล ตั้งแต่รู้จักความนิ่ง จนจดจ่อเป็นนิสัย",
+    desc: "หลักสูตรสมาธิ PAC'C จากผลการวิจัยระดับโลกจากญี่ปุ่น สำหรับทุกวัย 3 ระดับ 10–50 ชั่วโมง เรียนแบบ Hybrid ที่ศูนย์ ออนไลน์สด และฝึกที่บ้าน",
+    hero: "ฝึกทักษะสมาธิ 3 ระดับ ตั้งแต่รู้จักความนิ่ง จนจดจ่อเป็นนิสัย",
     heroText: "พัฒนาจากผลการวิจัยระดับโลกจากประเทศญี่ปุ่น ฝึกได้ทุกวัย เรียนแบบ Hybrid ที่ศูนย์สัปดาห์ละครั้ง ออนไลน์สดอีกครั้ง และฝึกต่อที่บ้านด้วยเกม คาบละ 60 นาที ปรับเนื้อหาตามช่วงวัย",
     trial: "จองคลาสทดลอง",
     price: "ดูราคา",
-    levelsTitle: "3 เลเวล",
-    levelsText: "เริ่มจาก Level 1 ได้ทุกวัย ครูจะแนะนำเลเวลถัดไปจากรายงาน 6-I",
+    levelsTitle: "3 ระดับ",
+    levelNames: [["ระดับ 1", "ตระหนักรู้"], ["ระดับ 2", "สร้างทักษะ"], ["ระดับ 3", "นิสัยและความเชี่ยวชาญ"]],
+    levelsText: "เริ่มจาก ระดับ 1 ได้ทุกวัย ครูจะแนะนำระดับถัดไปจากรายงาน 6-I",
     levels: [
       ["10 ชม.", "10 คาบ · ประมาณ 5 สัปดาห์", "รู้จักสมองตัวเอง และสัมผัส “ความนิ่ง” ครั้งแรก", "pre-test และ post-test ด้วยเกม + แบบสังเกตของครู"],
       ["30 ชม.", "30 คาบ · ประมาณ 10–15 สัปดาห์", "ขยายความจำใช้งาน และดึงสมาธิกลับมาได้เมื่อถูกรบกวน", "คะแนนเกมรายสัปดาห์ + แบบประเมินของผู้ปกครอง"],
@@ -43,7 +44,7 @@ const T = dict({
       ["ฝึกเองที่บ้าน", "5 วัน วันละ 15–20 นาที", ["เล่นเกมฝึกสมองในเว็บแอป", "ทำภารกิจที่บ้าน แล้วบันทึกผลในแอป", "ตั้งเวลาเล่นสูงสุดต่อวันได้"]],
     ] as [string, string, string[]][],
     hybridNote: "ห้องเรียนออนไลน์ใช้ลิงก์เฉพาะห้อง เปิดห้องรอ ปิดแชทส่วนตัว และบันทึกคลิปเฉพาะเมื่อผู้ปกครองยินยอม",
-    l1Title: "ตัวอย่าง Level 1 ทั้ง 10 คาบ",
+    l1Title: "ตัวอย่าง ระดับ 1 ทั้ง 10 คาบ",
     l1Text: "แต่ละคาบจับคู่เกมในแอปกับกิจกรรมนอกจอ",
     cols: ["คาบ", "หัวข้อ", "เกมในแอป", "กิจกรรมนอกจอ"],
     l1: [
@@ -69,6 +70,7 @@ const T = dict({
     trial: "Book a trial class",
     price: "See prices",
     levelsTitle: "3 levels",
+    levelNames: [["Level 1", "Awareness"], ["Level 2", "Skill Building"], ["Level 3", "Habit & Mastery"]],
     levelsText: "Anyone can start at Level 1. Teachers recommend the next level from the 6-I report",
     levels: [
       ["10 hrs", "10 sessions · about 5 weeks", "Get to know your brain and feel “stillness” for the first time", "Game-based pre-test and post-test + teacher observation"],
@@ -121,6 +123,7 @@ const T = dict({
     trial: "预约体验课",
     price: "查看价格",
     levelsTitle: "3 个级别",
+    levelNames: [["Level 1", "Awareness"], ["Level 2", "Skill Building"], ["Level 3", "Habit & Mastery"]],
     levelsText: "任何年龄都可从 Level 1 开始，老师会根据 6-I 报告推荐下一级别",
     levels: [
       ["10 小时", "10 节课 · 约 5 周", "认识自己的大脑，第一次体会“宁静”", "游戏化前测与后测 + 老师观察表"],
@@ -167,7 +170,6 @@ const T = dict({
   },
 });
 
-const LEVELS = [["Level 1", "Awareness"], ["Level 2", "Skill Building"], ["Level 3", "Habit & Mastery"]] as const;
 const LEVEL_HOURS = [10, 30, 50];
 const FLOW = [["Clean Start", "5"], ["Breathe", "5–10"], ["Brain Game", "15"], ["Move & Still", "10"], ["Create", "15"], ["Reflect", "5"]] as const;
 // Share of the 60 minutes each step takes on the bar (Breathe drawn at its 5–10 midpoint)
@@ -245,7 +247,7 @@ export default async function CoursesPage() {
               <p className="max-w-[30em] text-soft">{t.levelsText}</p>
             </div>
             <ol className="reveal-group grid gap-5">
-              {LEVELS.map(([lvl, name], i) => {
+              {t.levelNames.map(([lvl, name], i) => {
                 const [hrs, when, goal, measure] = t.levels[i];
                 return (
                   <li key={lvl} className="group relative isolate overflow-hidden rounded-3xl border border-white/10 bg-white/[.03] p-6 transition duration-500 hover:border-[#FDA85A]/60 hover:shadow-[0_30px_80px_-30px_rgba(242,122,18,.65)] md:p-8">
@@ -418,7 +420,7 @@ export default async function CoursesPage() {
             <div className="marquee-track gap-12">
               {[0, 1].map((k) => (
                 <span key={k} className="font-display text-[clamp(64px,11vw,170px)] leading-none font-bold whitespace-nowrap text-transparent [-webkit-text-stroke:1px_rgb(253_168_90/.35)]">
-                  {LEVELS.map(([, name]) => name).join(" · ")} · PAC&apos;C ·
+                  {t.levelNames.map(([, name]) => name).join(" · ")} · PAC&apos;C ·
                 </span>
               ))}
             </div>

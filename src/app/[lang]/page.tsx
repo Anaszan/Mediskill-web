@@ -30,20 +30,20 @@ const T = dict({
     mediaTitle: "บรรยากาศจริงในห้องเรียน",
     mediaText: "ดูคลิปและโปสเตอร์กิจกรรมล่าสุดของศูนย์ คอร์สใหม่ เวิร์กช็อป และโปรโมชันประจำเดือน",
     clipTag: "คลิปแนะนำ",
-    clipTitle: "1 วันของเด็กที่ฝึกสมาธิกับ MeditSkill",
+    clipTitle: "1 วันของเด็กที่ฝึกทักษะสมาธิกับ MeditSkill",
     play: "เล่นคลิป",
     sample: "ตัวอย่าง",
     hoverHint: "เอาเมาส์ชี้เพื่อหยุด",
     promos: [
       ["เปิดรับสมัคร", "คอร์สปิดเทอม ซัมเมอร์ 2027", "เริ่ม 1 เม.ย. · รับ 12 คนต่อห้อง"],
-      ["เวิร์กช็อป", "ผู้ปกครองฝึกสมาธิไปพร้อมลูก", "ทุกเสาร์ที่ 2 ของเดือน"],
-      ["โปรโมชัน", "Bundle Level 1–3 ประหยัดกว่า", "จองภายในเดือนนี้"],
+      ["เวิร์กช็อป", "ผู้ปกครองฝึกทักษะสมาธิไปพร้อมลูก", "ทุกเสาร์ที่ 2 ของเดือน"],
+      ["โปรโมชัน", "Bundle ระดับ 1–3 ประหยัดกว่า", "จองภายในเดือนนี้"],
       ["ค่ายสมาธิ", "ค่าย 2 วัน 1 คืน ใกล้ชิดธรรมชาติ", "สำหรับอายุ 9–15 ปี"],
       ["ออนไลน์", "เรียนสดจากบ้าน ได้ผลเท่าที่ศูนย์", "ผ่าน Zoom กลุ่มเล็ก"],
       ["ผลลัพธ์", "รายงาน 6-I ชุดใหม่ อ่านง่ายขึ้น", "ส่งทุกต้นเดือน"],
     ],
     ctaEyebrow: "เริ่มต้นวันนี้",
-    ctaTitle: "ลองฝึกสมาธิกับเรา 1 คาบ ก่อนตัดสินใจ",
+    ctaTitle: "ลองฝึกทักษะสมาธิกับเรา 1 คาบ ก่อนตัดสินใจ",
     ctaText: "เลือกรอบที่สะดวก ที่ศูนย์หรือออนไลน์ ไม่ต้องสมัครบัญชีก่อน ทีมงานจะโทรยืนยันภายใน 1 วันทำการ",
     ctaLine: "สอบถามทาง LINE",
     eyebrow: "ศูนย์พัฒนาทักษะเมดิสกิล",
@@ -51,7 +51,7 @@ const T = dict({
     h1b: "นวัตกรรมชีวิต",
     trial: "จองคลาสทดลอง",
     courses: "ดูหลักสูตร",
-    stats: [["3", "เลเวล 10–50 ชม."], ["8", "เกมฝึกสมอง"], ["6", "ด้านในรายงาน 6-I"]],
+    stats: [["3", "ระดับ 10–50 ชม."], ["8", "เกมฝึกสมอง"], ["6", "ด้านในรายงาน 6-I"]],
     trustLabel: "จุดที่มั่นใจได้",
     trust: [["ครูผ่านการอบรม PAC'C", "ใช้คู่มือการสอนมาตรฐานเดียวกัน"], ["รายงานทุกเดือน", "คะแนนจริงจากเกมและบันทึกครู"], ["ข้อมูลปลอดภัยตาม PDPA", "เก็บผู้เรียนแค่ชื่อเล่นกับปีเกิด"]],
     originEyebrow: "ที่มาของ PAC'C",
@@ -62,7 +62,7 @@ const T = dict({
     askLine: "ถามเพิ่มทาง LINE",
     chatEnd: "ลองฝึกด้วยตัวเอง 1 คาบก่อนตัดสินใจ",
     chat: [
-      ["PAC'C มาจากไหนคะ?", "หลักสูตร PAC'C พัฒนาจากผลการวิจัยระดับโลกจากประเทศญี่ปุ่น ว่าด้วยการฝึกสมาธิ ความจำใช้งาน และการควบคุมตนเอง"],
+      ["PAC'C มาจากไหนคะ?", "หลักสูตร PAC'C พัฒนาจากผลการวิจัยระดับโลกจากประเทศญี่ปุ่น ว่าด้วยการฝึกทักษะสมาธิ ความจำใช้งาน และการควบคุมตนเอง"],
       ["ต่างจากนั่งสมาธิทั่วไปยังไง?", "เราใช้แนวคิดแบบญี่ปุ่นค่ะ Seiso จัดพื้นที่ จัดใจ และ Monozukuri ทำสิ่งตรงหน้าอย่างใส่ใจทีละขั้น"],
       ["จะรู้ได้ยังไงว่าพัฒนาขึ้นจริง?", "ทุกการฝึกเก็บเป็นข้อมูล แล้วสรุปเป็นรายงาน 6-I ให้เห็นพัฒนาการเป็นตัวเลข"],
     ],
@@ -86,16 +86,17 @@ const T = dict({
     reportTitle: "รายงาน 6-I รายเดือน",
     reportText: "ระบบรวมคะแนนจากเกมและบันทึกของครู เทียบกับเดือนก่อน เปิดดูได้ในแอป",
     reportLabel: "ตัวอย่างคะแนน 6-I เดือนนี้เทียบเดือนก่อน",
-    priceTitle: "เลือกเลเวลที่เหมาะกับคุณ",
-    priceText: "เริ่มจาก Level 1 ได้ทุกวัย ครูจะแนะนำเลเวลถัดไปจากรายงาน",
+    priceTitle: "เลือกระดับที่เหมาะกับคุณ",
+    levelNames: [["ระดับ 1", "ตระหนักรู้"], ["ระดับ 2", "สร้างทักษะ"], ["ระดับ 3", "นิสัยและความเชี่ยวชาญ"]],
+    priceText: "เริ่มจาก ระดับ 1 ได้ทุกวัย ครูจะแนะนำระดับถัดไปจากรายงาน",
     popular: "ยอดนิยม",
     hours: (h: number) => `${h} ชม.`,
     baht: "บาท",
     plans: [["รู้จักสมาธิและการหายใจ", "เกมฝึกสมองในแอป", "รายงาน 6-I เดือนแรก"], ["ฝึกจดจ่อต่อเนื่อง", "ภารกิจที่บ้านรายสัปดาห์", "ประชุมติดตามผล"], ["สร้างนิสัยจดจ่อระยะยาว", "โปรเจกต์สร้างสรรค์", "peer coaching"]],
     signUp: (lvl: string) => `สมัคร ${lvl}`,
-    bundle: "Bundle Level 1–3",
+    bundle: "Bundle ระดับ 1–3",
     save: "ประหยัด 680 บาท",
-    bundleText: "90 ชม. ครบ 3 เลเวล จ่ายครั้งเดียว ถูกกว่าซื้อแยก 680 บาท",
+    bundleText: "90 ชม. ครบ 3 ระดับ จ่ายครั้งเดียว ถูกกว่าซื้อแยก 680 บาท",
     bundleCta: "สมัคร Bundle",
     footnote: "แอปรายเดือน (เกมและรายงาน) 59 บาทต่อผู้เรียน 1 คน · แพ็กเกจโรงเรียน 7,900 บาทต่อห้อง (ไม่เกิน 30 คน)",
   },
@@ -173,6 +174,7 @@ const T = dict({
     reportText: "Combines game scores and teacher notes, compared with last month. View it in the app",
     reportLabel: "Sample 6-I scores, this month vs last month",
     priceTitle: "Pick the level for you",
+    levelNames: [["Level 1", "Awareness"], ["Level 2", "Skill Building"], ["Level 3", "Habit & Mastery"]],
     priceText: "Anyone can start at Level 1. Teachers recommend the next level from the report",
     popular: "Most popular",
     hours: (h: number) => `${h} hrs`,
@@ -259,6 +261,7 @@ const T = dict({
     reportText: "系统汇总游戏分数与老师记录，与上月对比，可在 App 中查看",
     reportLabel: "6-I 分数示例：本月对比上月",
     priceTitle: "选择适合你的级别",
+    levelNames: [["Level 1", "Awareness"], ["Level 2", "Skill Building"], ["Level 3", "Habit & Mastery"]],
     priceText: "任何年龄都可从 Level 1 开始，老师会根据报告推荐下一级别",
     popular: "最受欢迎",
     hours: (h: number) => `${h} 小时`,
@@ -317,9 +320,9 @@ function Poster({ p: [tag, title, sub], bg, sample, hidden }: { p: string[]; bg:
 const BUNDLE = { price: "2,590", full: "3,270" };
 
 const PLANS = [
-  ["Level 1", "Awareness", "590", 10, false],
-  ["Level 2", "Skill Building", "1,090", 30, true],
-  ["Level 3", "Habit & Mastery", "1,590", 50, false],
+  ["590", 10, false],
+  ["1,090", 30, true],
+  ["1,590", 50, false],
 ] as const;
 
 const SAMPLE_6I: [string, number, number][] = [
@@ -656,7 +659,9 @@ export default async function Home() {
           <SectionHead title={t.priceTitle} text={t.priceText} />
           {/* The popular middle card is taller and glows orange; the sphere and hours bar grow with each level */}
           <div className="reveal-group mt-4 grid gap-5 md:grid-cols-3 md:items-center">
-            {PLANS.map(([lvl, name, price, hrs, hot], i) => (
+            {PLANS.map(([price, hrs, hot], i) => {
+              const [lvl, name] = t.levelNames[i];
+              return (
               <article
                 key={name}
                 className={`group relative flex min-w-0 flex-col gap-5 rounded-3xl border p-7 transition duration-300 hover:-translate-y-1.5 ${
@@ -706,7 +711,8 @@ export default async function Home() {
                 </ul>
                 <Link href="/register" className={`${hot ? "btn-primary" : "btn-ghost"} mt-auto min-h-12 rounded-full`}>{t.signUp(lvl)}</Link>
               </article>
-            ))}
+              );
+            })}
           </div>
 
           <div className="mt-6 grid gap-6 rounded-3xl border border-[#FDA85A]/30 bg-[linear-gradient(90deg,rgba(242,122,18,.16),rgba(27,42,122,.12)_70%)] p-6 md:grid-cols-[auto_1fr_auto_auto] md:items-center md:gap-8 md:p-8">

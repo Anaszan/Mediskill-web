@@ -13,7 +13,7 @@ const T = dict({
   th: {
     ages: { seed: "5–7 ปี", sprout: "8–10 ปี", tree: "11–12 ปี", teen: "13–19 ปี", adult: "20–59 ปี", senior: "60 ปีขึ้นไป" } as Record<AgeGroup, string>,
     info: "ข้อมูลคลาส", course: "คอร์ส", sessions: (n: number) => `${n} คาบ`, group: "กลุ่มวัย",
-    name: "ชื่อคลาส", namePh: "เช่น Level 1 · วัยทำงาน (เสาร์เช้า)", room: "ห้อง", roomPh: "เช่น ห้อง Focus 1 หรือ Google Meet", seats: "จำนวนที่นั่ง",
+    name: "ชื่อคลาส", namePh: "เช่น ระดับ 1 · วัยทำงาน (เสาร์เช้า)", room: "ห้อง", roomPh: "เช่น ห้อง Focus 1 หรือ Google Meet", seats: "จำนวนที่นั่ง",
     schedule: "ตารางเรียน", start: "วันเริ่มเรียน", time: "เวลาเริ่ม", minutes: "ความยาวต่อคาบ (นาที)", days: "เรียนทุกวัน",
     summary: (n: number) => `ระบบจะสร้าง ${n} คาบให้อัตโนมัติ`, weeks: (d: number, w: number) => `เรียนสัปดาห์ละ ${d} วัน ประมาณ ${w} สัปดาห์`, pickDays: "เลือกวันเรียนก่อน",
     creating: "กำลังสร้าง…", create: "สร้างคลาส", cancel: "ยกเลิก",
