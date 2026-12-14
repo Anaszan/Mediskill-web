@@ -630,7 +630,7 @@ export default async function Home() {
                   <b className="font-display text-sm">{t.phoneTitle}</b>
                 </div>
                 <div className="mt-4">
-                  <SixIRadar now={SAMPLE_6I.map((r) => r[2])} prev={SAMPLE_6I.map((r) => r[1])} label={t.reportLabel} />
+                  <SixIRadar now={SAMPLE_6I.map((r) => r[2])} prev={SAMPLE_6I.map((r) => r[1])} label={t.reportLabel} dark />
                 </div>
                 <div className="mt-3 grid gap-2">
                   {SAMPLE_6I.slice(0, 3).map(([k, prev, now]) => (

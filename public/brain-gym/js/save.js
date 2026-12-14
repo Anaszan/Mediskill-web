@@ -10,10 +10,9 @@ window.MeditGames = window.MeditGames || {};
        return { ok: true };
      };
    (ชื่อตารางและคอลัมน์ให้ตกลงกับคนที่ 1 อีกที และต้องมี RLS ให้บันทึกได้เฉพาะของตัวเอง) */
-/* ฝังในเว็บ MeditSkill ด้วย iframe:
-   ?embed=1    หน้า /games เปิดทีละเกม ไม่บันทึก: ซ่อนปุ่มกลับหน้าแรก (จะพาไปหน้ารวมเกมในกรอบ) และข้อความบันทึก
-   ?embed=save หน้า /app/games เปิดหน้ารวมเกม (index.html) ในกรอบ: กดเข้าเกม/กลับหน้าแรกได้ตามต้นฉบับ
-               และส่งคะแนนให้เว็บแม่บันทึกผ่าน postMessage
+/* ฝังในเว็บ MeditSkill ด้วย iframe เปิดหน้ารวมเกม (index.html) หน้าตา สี และเอฟเฟกต์ตามต้นฉบับทุกอย่าง:
+   ?embed=1    หน้า /games ไม่บันทึก: ซ่อนแค่ข้อความ "บันทึกคะแนน"
+   ?embed=save หน้า /app/games ส่งคะแนนให้เว็บแม่บันทึกผ่าน postMessage
    ลิงก์ในต้นฉบับไม่พก ?embed ต่อ จึงจำโหมดไว้ใน sessionStorage ให้หน้าถัดไปในกรอบเดียวกัน
    ทุกโหมดส่งความสูงให้ iframe ยืดตามเนื้อหา */
 (function () {
@@ -26,13 +25,8 @@ window.MeditGames = window.MeditGames || {};
   } catch (e) { /* ปิด storage ไว้: ใช้ค่าจาก URL อย่างเดียว */ }
   if (!mode) return;
   var css = document.createElement('style');
-  // ใช้ธีมสว่างของเว็บแม่ (src/app/globals.css) แทนธีมมืด ซ่อนพื้นหลังดาวและแถบโลโก้ (เว็บแม่มีหัวเว็บอยู่แล้ว)
-  css.textContent = (mode === 'save' ? '' : '.backrow,#gohome,.save-note{display:none!important}') +
-    ':root{--bg:#fff;--panel:#fff;--line:#e1e5f0;--orange:#c2540a;--orange-hi:#a84808;--gold:#a66f00;' +
-    '--text:#141d4a;--soft:#4e5878;--muted:#6b7394}' +
-    '.fx-bg,.topbar{display:none!important}body{min-height:0;background:var(--bg)}' +
-    '.hero-title{background-image:linear-gradient(100deg,var(--gold) 25%,var(--orange) 45%,var(--gold) 65%)!important}' +
-    '.free-badge{color:#fff;background:#16804a}';
+  // min-height:0 ให้ความสูงหดตามเนื้อหาได้ (ไม่งั้น iframe สูงค้างเท่าเดิม)
+  css.textContent = (mode === 'save' ? '' : '.save-note{display:none!important}') + 'body{min-height:0}';
   document.head.appendChild(css);
 
   var seq = 0;

@@ -11,7 +11,7 @@ type Props = {
   /** Static-game age group, g1…g6. */
   age: string;
   title: string;
-  /** Saves a finished round. Omit to play without saving (single game; its back button and "saved" note hide). */
+  /** Saves a finished round. Omit to play without saving (the games then hide their "saved" note). */
   onScore?: (row: EmbedRow) => Promise<boolean>;
 };
 
@@ -42,7 +42,7 @@ export function EmbeddedGame({ path, age, title, onScore }: Props) {
       ref={frame}
       src={`/brain-gym/${path}.html?age=${age}&embed=${onScore ? "save" : "1"}`}
       title={title}
-      className="w-full scroll-mt-24 rounded-2xl border border-line"
+      className="w-full scroll-mt-24 rounded-2xl border-0"
       style={{ height }}
       // Moving to another page inside the frame keeps the parent's scroll; bring the frame's top back into view.
       onLoad={(e) => {

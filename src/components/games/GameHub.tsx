@@ -2,14 +2,13 @@
 
 import { useState } from "react";
 import { dict } from "@/lib/i18n";
-import { type Age, type CardId } from "./BrainGym";
 import { type EmbedRow, EmbeddedGame } from "./EmbeddedGame";
 import { useLocale } from "../LocaleProvider";
 import type { GameRun } from "./ui";
 
 /** The game hub of the MeditSkillGame repo (public/brain-gym/index.html) plays here as it looks there; each game's
     score saves under the code for its id (row.game_id). */
-const CODE: Record<CardId, GameRun["code"]> = {
+const CODE: Partial<Record<string, GameRun["code"]>> = {
   memory: "memory_sequence", gonogo: "go_no_go", stroop: "stroop", breathing: "breathing_bubble", pattern: "pattern_next",
   spot: "spot_difference", emotion: "emotion_reader", switch: "rule_switch", nback: "n_back", tidy: "tidy_room", fish: "focus_fish", robot: "code_robot",
 };
@@ -36,7 +35,7 @@ type Props = {
   /** Shown instead of the games, e.g. when today's time limit is used up. */
   locked?: string | null;
   /** Static-game age group (g1…g6), from the learner's age. */
-  age: Age;
+  age: string;
 };
 
 export function GameHub({ onSave, locked, age }: Props) {
@@ -45,7 +44,7 @@ export function GameHub({ onSave, locked, age }: Props) {
 
   /** Saves a round; resolves to whether it was saved. */
   function report(row: EmbedRow) {
-    const code = CODE[row.game_id as CardId];
+    const code = CODE[row.game_id];
     if (!code) return Promise.resolve(false);
     setStatus(t.saving);
     return onSave(fromEmbed(code, row)).then(
