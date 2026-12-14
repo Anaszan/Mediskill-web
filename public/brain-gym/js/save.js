@@ -11,14 +11,15 @@ window.MeditGames = window.MeditGames || {};
      };
    (ชื่อตารางและคอลัมน์ให้ตกลงกับคนที่ 1 อีกที และต้องมี RLS ให้บันทึกได้เฉพาะของตัวเอง) */
 /* ฝังในเว็บ MeditSkill ด้วย iframe (?embed=1 หน้า /games ไม่บันทึก, ?embed=save หน้า /app/games บันทึก):
-   ซ่อนหัว/ปุ่มกลับ/ช่วงวัย (เว็บแม่เลือกช่วงวัยให้) ส่งความสูงให้ iframe ยืดตามเนื้อหา
+   ซ่อนปุ่มกลับหน้าแรก ส่งความสูงให้ iframe ยืดตามเนื้อหา
    และตอน embed=save ส่งคะแนนให้เว็บแม่บันทึกผ่าน postMessage */
 (function () {
   var mode = new URLSearchParams(location.search).get('embed');
   if (window.parent === window || !mode) return;
   var css = document.createElement('style');
-  css.textContent = '.topbar,.backrow,.agebar,#gohome' + (mode === 'save' ? '' : ',.save-note') +
-    '{display:none!important}body{background:transparent;min-height:0}';
+  // ซ่อนเฉพาะปุ่มกลับหน้าแรก (ลิงก์ออกนอกเว็บ) พื้นหลัง หัวโลโก้ ช่วงวัย และสีทั้งหมดคงตามต้นฉบับ
+  css.textContent = '.backrow,#gohome' + (mode === 'save' ? '' : ',.save-note') +
+    '{display:none!important}body{min-height:0}';
   document.head.appendChild(css);
 
   var seq = 0;
