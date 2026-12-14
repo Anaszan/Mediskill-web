@@ -7,9 +7,9 @@ import { getLocale } from "@/lib/locale";
 import { signOut } from "../(auth)/actions";
 
 const T = dict({
-  th: { title: "ครู", template: "ครู MeditSkill", home: "หน้าครู MeditSkill", nav: "เมนูครู", schedule: "ตารางสอน", out: "ออกจากระบบ" },
-  en: { title: "Teacher", template: "MeditSkill teacher", home: "MeditSkill teacher home", nav: "Teacher menu", schedule: "Teaching schedule", out: "Log out" },
-  zh: { title: "老师", template: "MeditSkill 老师", home: "MeditSkill 老师主页", nav: "老师菜单", schedule: "授课表", out: "退出登录" },
+  th: { title: "ครู", template: "ครู MeditSkill", home: "หน้าครู MeditSkill", nav: "เมนูครู", schedule: "ตารางสอน", app: "หน้านักเรียน", out: "ออกจากระบบ" },
+  en: { title: "Teacher", template: "MeditSkill teacher", home: "MeditSkill teacher home", nav: "Teacher menu", schedule: "Teaching schedule", app: "Student page", out: "Log out" },
+  zh: { title: "老师", template: "MeditSkill 老师", home: "MeditSkill 老师主页", nav: "老师菜单", schedule: "授课表", app: "学生页面", out: "退出登录" },
 });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -35,6 +35,7 @@ export default async function TeacherLayout({ children }: LayoutProps<"/[lang]/t
           </Link>
           <nav aria-label={t.nav} className="ml-auto flex items-center gap-2">
             <Link href="/teacher" className="hidden min-h-11 items-center rounded-[10px] px-3 font-medium text-soft no-underline hover:text-ink sm:flex">{t.schedule}</Link>
+            <Link href="/app" className="btn-primary min-h-10 px-3 text-sm">{t.app}</Link>
             <LanguageSwitcher />
             <form action={signOut}>
               <button type="submit" className="btn-ghost min-h-10 px-3 text-sm">{t.out}</button>
