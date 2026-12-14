@@ -133,7 +133,7 @@ export function BrainGym() {
       />
       <section ref={panel} className="panel mt-6 scroll-mt-24">
         <h2 className="text-2xl font-semibold">{game.name}</h2>
-        <EmbeddedGame page={card} age={age} title={game.name} />
+        <EmbeddedGame path={`games/${card}`} age={age} title={game.name} />
       </section>
     </section>
   );

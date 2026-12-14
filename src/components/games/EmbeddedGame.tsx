@@ -2,22 +2,22 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/** The row public/brain-gym/js/save.js sends when a round ends. */
-export type EmbedRow = { score: number; max_score: number; duration_sec: number };
+/** The row public/brain-gym/js/save.js sends when a round ends; game_id is the static game's id (e.g. "spot"). */
+export type EmbedRow = { game_id: string; score: number; max_score: number; duration_sec: number };
 
 type Props = {
-  /** File name in public/brain-gym/games, without .html. */
-  page: string;
+  /** Page in public/brain-gym without .html: "index" (the game hub) or "games/<id>". */
+  path: string;
   /** Static-game age group, g1…g6. */
   age: string;
   title: string;
-  /** Saves a finished round. Omit to play without saving (the game then hides its "saved" note). */
+  /** Saves a finished round. Omit to play without saving (single game; its back button and "saved" note hide). */
   onScore?: (row: EmbedRow) => Promise<boolean>;
 };
 
-/** A static brain-gym game in an iframe on the page. With ?embed, js/save.js hides the game's own header and age
-    chips, posts its height so the frame grows with it, and (embed=save) posts each score here to be saved. */
-export function EmbeddedGame({ page, age, title, onScore }: Props) {
+/** A static brain-gym page in an iframe. With ?embed, js/save.js posts its height so the frame grows with it,
+    and (embed=save) posts each score here to be saved. */
+export function EmbeddedGame({ path, age, title, onScore }: Props) {
   const frame = useRef<HTMLIFrameElement>(null);
   const [height, setHeight] = useState(640);
 
@@ -27,7 +27,7 @@ export function EmbeddedGame({ page, age, title, onScore }: Props) {
       // Only this frame, same origin: anything else could post a fake score.
       if (!win || e.source !== win || e.origin !== location.origin) return;
       const d = e.data;
-      if (d?.type === "meditskill:height" && typeof d.h === "number") setHeight(Math.min(Math.max(d.h, 400), 4000));
+      if (d?.type === "meditskill:height" && typeof d.h === "number") setHeight(Math.min(Math.max(d.h, 400), 6000));
       if (d?.type === "meditskill:score" && onScore) {
         const reply = (ok: boolean) => win.postMessage({ type: "meditskill:saved", id: d.id, ok }, location.origin);
         onScore(d.row as EmbedRow).then(reply, () => reply(false));
@@ -40,10 +40,14 @@ export function EmbeddedGame({ page, age, title, onScore }: Props) {
   return (
     <iframe
       ref={frame}
-      src={`/brain-gym/games/${page}.html?age=${age}&embed=${onScore ? "save" : "1"}`}
+      src={`/brain-gym/${path}.html?age=${age}&embed=${onScore ? "save" : "1"}`}
       title={title}
-      className="w-full rounded-2xl border-0"
+      className="w-full scroll-mt-24 rounded-2xl border border-line"
       style={{ height }}
+      // Moving to another page inside the frame keeps the parent's scroll; bring the frame's top back into view.
+      onLoad={(e) => {
+        if (e.currentTarget.getBoundingClientRect().top < 0) e.currentTarget.scrollIntoView({ block: "start" });
+      }}
     />
   );
 }
