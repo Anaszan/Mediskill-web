@@ -15,6 +15,10 @@ type Age = (typeof AGES)[number];
 const ICON = { fill: "none", stroke: "currentColor", strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 export const GAMES = [
+  { id: "spot", page: "spot", name: "Spot the Difference", pillar: "EF", icon: <><rect x="4" y="10" width="18" height="28" rx="3" /><rect x="26" y="10" width="18" height="28" rx="3" /><circle cx="35" cy="24" r="4" /></> },
+  { id: "emotion", page: "emotion", name: "Emotion Reader", pillar: "EQ", icon: <><circle cx="24" cy="24" r="17" /><circle cx="18" cy="21" r="1.8" fill="currentColor" /><circle cx="30" cy="21" r="1.8" fill="currentColor" /><path d="M16 30q8 7 16 0" /></> },
+  { id: "switch", page: "switch", name: "Rule Switch", pillar: "EF", icon: <path d="M8 18h28l-6-6M40 30H12l6 6" /> },
+  { id: "nback", page: "nback", name: "n-back", pillar: "EF", icon: <><rect x="6" y="6" width="14" height="14" rx="3" /><rect x="28" y="6" width="14" height="14" rx="3" /><rect x="6" y="28" width="14" height="14" rx="3" fill="currentColor" /><rect x="28" y="28" width="14" height="14" rx="3" /></> },
   { id: "memory", page: "memory", name: "Memory Sequence", pillar: "IQ/EF", icon: <><circle cx="15" cy="15" r="8" /><circle cx="33" cy="15" r="8" /><circle cx="15" cy="33" r="8" /><circle cx="33" cy="33" r="8" /></> },
   { id: "gonogo", page: "gonogo", name: "Go/No-Go", pillar: "EF/AQ", icon: <><circle cx="14" cy="24" r="10" /><path d="M9 24l4 4 7-8" /><circle cx="34" cy="24" r="10" /><path d="M29 19l10 10M39 19l-10 10" /></> },
   { id: "stroop", page: "stroop", name: "Color-Word Stroop", pillar: "EF", icon: <text x="24" y="30" textAnchor="middle" fontSize="17" fontWeight="700" fill="#2550d9" stroke="none">RED</text> },
@@ -38,7 +42,7 @@ const T = dict({
     play: "เล่นเลย →",
     playing: "กำลังเล่น",
     soon: "เร็ว ๆ นี้",
-    names: { memory: "จำลำดับแสง", gonogo: "ยับยั้งชั่งใจ", stroop: "แยกแยะสีและคำ", breathing: "คุมจังหวะหายใจ", tidy: "จัดของเข้าที่", fish: "มองตามปลาตัวจริง", pattern: "หาภาพถัดไป", robot: "เขียนโค้ดสั้น ๆ" } as Record<CardId, string>,
+    names: { spot: "หาจุดต่าง", emotion: "อ่านอารมณ์", switch: "สลับกติกา", nback: "จำย้อนหลัง", memory: "จำลำดับแสง", gonogo: "ยับยั้งชั่งใจ", stroop: "แยกแยะสีและคำ", breathing: "คุมจังหวะหายใจ", tidy: "จัดของเข้าที่", fish: "มองตามปลาตัวจริง", pattern: "หาภาพถัดไป", robot: "เขียนโค้ดสั้น ๆ" } as Record<CardId, string>,
   },
   en: {
     kicker: "Focus skills center for every age",
@@ -49,7 +53,7 @@ const T = dict({
     play: "Play now →",
     playing: "Playing",
     soon: "Coming soon",
-    names: { memory: "Remember the light order", gonogo: "Stop and think", stroop: "Colour vs. word", breathing: "Pace your breathing", tidy: "Put things away", fish: "Follow the real fish", pattern: "Find what comes next", robot: "Write short code" },
+    names: { spot: "Find what's different", emotion: "Read the feeling", switch: "Switch the rule", nback: "Remember back", memory: "Remember the light order", gonogo: "Stop and think", stroop: "Colour vs. word", breathing: "Pace your breathing", tidy: "Put things away", fish: "Follow the real fish", pattern: "Find what comes next", robot: "Write short code" },
   },
   zh: {
     kicker: "全年龄专注力培养中心",
@@ -60,7 +64,7 @@ const T = dict({
     play: "开始玩 →",
     playing: "正在玩",
     soon: "即将推出",
-    names: { memory: "记住亮灯顺序", gonogo: "停下来想一想", stroop: "分辨颜色与文字", breathing: "掌握呼吸节奏", tidy: "物归原处", fish: "盯住真的鱼", pattern: "找出下一个图案", robot: "编写小程序" },
+    names: { spot: "找不同", emotion: "读懂情绪", switch: "切换规则", nback: "往回记", memory: "记住亮灯顺序", gonogo: "停下来想一想", stroop: "分辨颜色与文字", breathing: "掌握呼吸节奏", tidy: "物归原处", fish: "盯住真的鱼", pattern: "找出下一个图案", robot: "编写小程序" },
   },
 });
 
@@ -68,7 +72,7 @@ type CardsProps =
   | { age: Age; selected?: never; onSelect?: never; playable?: never }
   | { age?: never; selected: CardId; onSelect: (id: CardId) => void; playable: readonly string[] };
 
-/** The 8 game cards. With `age` they link to the static games; with `onSelect` they pick a game on the page
+/** The game cards. With `age` they link to the static games; with `onSelect` they pick a game on the page
     (only the `playable` ones; the rest show "coming soon"). */
 export function GameCards({ age, selected, onSelect, playable }: CardsProps) {
   const t = T[useLocale()];

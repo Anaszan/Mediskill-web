@@ -11,8 +11,7 @@
 
   var shell = null;
 
-  /* กลับไปหน้าเกมของเว็บหลัก (/games) ไม่ใช่ index.html ของโฟลเดอร์นี้ */
-  function homeUrl() { return '/games'; }
+  function homeUrl() { return '../index.html?age=' + ageId; }
 
   function mount() {
     if (shell) shell.destroy();
