@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { CursorGlow } from "@/components/CursorGlow";
 import { BrainGym } from "@/components/games/BrainGym";
+import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { dict } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
@@ -13,7 +15,7 @@ const T = dict({
     keep: "อยากเก็บคะแนนเข้ารายงานของคุณ?",
     keepLink: "เข้าสู่ระบบแล้วเล่นในแอป",
     designEyebrow: "ออกแบบให้ทุกวัย",
-    designTitle: "ออกแบบให้เล่นพอดี ไม่ติดจอ",
+    designTitle: ["ออกแบบให้เล่น", "พอดี ไม่ติดจอ"],
     designCta: "สมัครแล้วเล่นในระบบ",
     rules: [
       "รอบละ 2–3 นาที และตั้งเวลาเล่นสูงสุดต่อวันได้",
@@ -29,7 +31,7 @@ const T = dict({
     keep: "Want your scores in your report?",
     keepLink: "Log in and play in the app",
     designEyebrow: "Designed for every age",
-    designTitle: "Designed for just enough play, not screen addiction",
+    designTitle: ["Designed for just enough play,", "not screen addiction"],
     designCta: "Sign up and play in the app",
     rules: [
       "2–3 minutes per round, with a daily maximum you can set",
@@ -45,7 +47,7 @@ const T = dict({
     keep: "想把分数记入你的报告？",
     keepLink: "登录后在 App 中玩",
     designEyebrow: "为各年龄段设计",
-    designTitle: "适度游戏，不沉迷屏幕",
+    designTitle: ["适度游戏，", "不沉迷屏幕"],
     designCta: "注册后在系统中玩",
     rules: [
       "每轮 2–3 分钟，可设定每日最长游戏时间",
@@ -61,37 +63,60 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.title, description: t.desc };
 }
 
+// One stroke icon per rule (timer, no ads, no leaderboard, adaptive difficulty), drawn on a 24-unit grid
+const RULE_ICONS = [
+  "M12 21a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM12 9v4l2.5 2M10 2h4",
+  "M4 5h16v12H4zM4 5l16 12M8 21h8",
+  "M4 20h16M7 16v-4M12 16V8M17 16v-6",
+  "M3 17l6-6 4 4 8-8M15 7h6v6",
+];
+const BULB = "M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3Z";
+
+function Icon({ d }: { d: string }) {
+  return (
+    <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,#FFBA77,#FF8319)] text-[#2a1600] shadow-[0_8px_24px_-8px_rgba(255,131,25,.8)]">
+      <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={d} />
+      </svg>
+    </span>
+  );
+}
+
 export default async function GamesPage() {
   const t = T[await getLocale()];
   return (
-    <>
+    <div className="theme-dark page-glow flex-1 bg-bg text-ink">
+      <CursorGlow />
+      <RevealOnScroll />
       <SiteHeader />
       <main className="wrap">
         <BrainGym />
-        <p className="-mt-6 text-[0.9375rem] text-soft">
-          {t.heroText} {t.keep}{" "}
-          <Link href="/app/games" className="font-medium text-brand">{t.keepLink}</Link>
-        </p>
+        {/* Under the game frame: this page doesn't save scores, with the way to the app that does */}
+        <div className="reveal -mt-4 flex flex-wrap items-center gap-4 rounded-2xl border border-line bg-surface p-5 md:p-6">
+          <Icon d={BULB} />
+          <p className="min-w-[16rem] flex-1 text-[0.9375rem] text-soft">{t.heroText} {t.keep}</p>
+          <Link href="/app/games" className="btn-primary">{t.keepLink}</Link>
+        </div>
 
-        <section className="py-14">
-          <div className="grid gap-6 rounded-2xl border border-line bg-surface p-6 md:grid-cols-[.8fr_1.2fr] md:p-8">
-            <div>
-              <span className="eyebrow">{t.designEyebrow}</span>
-              <h2 className="mt-3.5 text-[clamp(22px,2.6vw,28px)] font-semibold">{t.designTitle}</h2>
-              <Link href="/register" className="btn-primary mt-5">{t.designCta}</Link>
-            </div>
-            <ul className="grid gap-3">
-              {t.rules.map((r) => (
-                <li key={r} className="flex gap-3 text-[0.9375rem]">
-                  <span className="mt-2 size-2 shrink-0 rounded-full bg-orange" aria-hidden="true" />
-                  {r}
-                </li>
-              ))}
-            </ul>
+        <section className="grid items-center gap-10 py-16 md:grid-cols-[.8fr_1.2fr] md:py-24">
+          <div className="reveal">
+            <span className="kicker">{t.designEyebrow}</span>
+            <h2 className="mt-4 text-[clamp(26px,3.2vw,38px)] font-bold">
+              {t.designTitle.map((line) => <span key={line} className="block">{line}</span>)}
+            </h2>
+            <Link href="/register" className="btn-primary mt-6">{t.designCta}</Link>
           </div>
+          <ul className="reveal-group grid gap-4 sm:grid-cols-2">
+            {t.rules.map((r, i) => (
+              <li key={r} className="grid content-start gap-4 rounded-2xl border border-line bg-surface p-5 text-[0.9375rem] text-pretty backdrop-blur transition duration-300 hover:-translate-y-1 hover:border-[#FDA85A]/40 hover:shadow-[0_18px_40px_-18px_rgba(255,131,25,.5)]">
+                <Icon d={RULE_ICONS[i]} />
+                {r}
+              </li>
+            ))}
+          </ul>
         </section>
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

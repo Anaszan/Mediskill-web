@@ -22,9 +22,9 @@ const HOME = { th: "MeditSkill หน้าแรก", en: "MeditSkill home", zh
 /** Wordmark in the logo's exact colors; needs a light background (the header and app nav always are). */
 export async function Logo({ href = "/" }: { href?: string }) {
   return (
-    <Link href={href} aria-label={HOME[await getLocale()]} className="flex items-center gap-2.5 no-underline">
-      <Sphere className="size-9" id="logo-sphere" />
-      <span className="font-display text-[22px] font-semibold leading-none tracking-tight">
+    <Link href={href} aria-label={HOME[await getLocale()]} className="flex shrink-0 items-center gap-2 no-underline sm:gap-2.5">
+      <Sphere className="size-8 sm:size-9" id="logo-sphere" />
+      <span className="font-display text-[19px] sm:text-[22px] font-semibold leading-none tracking-tight">
         <span className="text-[#031E73]">Medit</span>
         <span className="text-[#FBAB06]">Skill</span>
       </span>

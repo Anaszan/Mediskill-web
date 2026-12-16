@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
-import { PageHero } from "@/components/SectionHead";
+import { CursorGlow } from "@/components/CursorGlow";
+import { RevealOnScroll } from "@/components/RevealOnScroll";
 import { LINE_URL, SiteFooter, SiteHeader } from "@/components/SiteHeader";
 import { dict } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
+import { Toc } from "./Toc";
 
 const T = dict({
   th: {
     title: "นโยบายความเป็นส่วนตัว",
+    heroTitle: ["นโยบาย", "ความเป็นส่วนตัว"],
+    toc: "หัวข้อในหน้านี้",
     desc: "MeditSkill เก็บ ใช้ และดูแลข้อมูลส่วนบุคคลอย่างไร ตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA)",
     heroText: "MeditSkill (ศูนย์พัฒนาทักษะเมดิทสกิล) เก็บข้อมูลเท่าที่จำเป็นต่อการสอนและการวัดผล ตามพระราชบัญญัติคุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 หน้านี้อธิบายว่าเราเก็บอะไร ใช้ทำอะไร และคุณมีสิทธิ์อะไรบ้าง",
     updated: "ปรับปรุงล่าสุด 26 พฤศจิกายน 2569",
@@ -57,6 +61,8 @@ const T = dict({
   },
   en: {
     title: "Privacy policy",
+    heroTitle: ["Privacy", "policy"],
+    toc: "On this page",
     desc: "How MeditSkill collects, uses and protects personal data under Thailand's Personal Data Protection Act B.E. 2562 (PDPA)",
     heroText: "MeditSkill collects only the data needed for teaching and measuring progress, under Thailand's Personal Data Protection Act B.E. 2562 (2019). This page explains what we collect, what we use it for and what rights you have.",
     updated: "Last updated 26 November 2026",
@@ -107,6 +113,8 @@ const T = dict({
   },
   zh: {
     title: "隐私政策",
+    heroTitle: ["隐私", "政策"],
+    toc: "本页内容",
     desc: "MeditSkill 如何依据泰国《个人数据保护法》B.E. 2562（PDPA）收集、使用和保护个人数据",
     heroText: "MeditSkill 专注力训练中心依据泰国《个人数据保护法》B.E. 2562（2019 年），只收集教学和评估所必需的数据。本页说明我们收集什么、用于何处，以及你享有哪些权利。",
     updated: "最近更新：2026 年 11 月 26 日",
@@ -159,14 +167,28 @@ const T = dict({
 
 const IDS = ["h-collect", "h-use", "h-minor", "h-share", "h-keep", "h-rights", "h-contact"];
 
-function Section({ id, title, children }: { id: string; title: string; children: React.ReactNode }) {
+/** One topic as a card: its number in an orange box (which pulses as the card scrolls in), then the heading. */
+function Section({ id, n, title, children }: { id: string; n: number; title: string; children: React.ReactNode }) {
   return (
-    <section aria-labelledby={id} className="grid gap-3 border-t border-line py-8">
-      <h2 id={id} className="text-xl font-semibold">{title}</h2>
-      <div className="grid gap-3 text-[1rem] leading-relaxed text-soft">{children}</div>
+    <section id={id} aria-labelledby={`${id}-t`} className="reveal grid scroll-mt-36 gap-4 rounded-2xl border border-line bg-surface p-5 backdrop-blur sm:p-7 lg:scroll-mt-28">
+      <h2 id={`${id}-t`} className="flex items-center gap-3 text-xl font-semibold">
+        <span className="pdpa-num grid size-9 shrink-0 place-items-center rounded-xl bg-[linear-gradient(135deg,#FFBA77,#FF8319)] font-display text-base font-bold text-[#2a1600] shadow-[0_8px_24px_-8px_rgba(255,131,25,.8)]">{n}</span>
+        {title.replace(/^\d+\.\s*/, "")}
+      </h2>
+      <div className="grid gap-3 text-[1rem] leading-relaxed text-pretty text-soft">{children}</div>
     </section>
   );
 }
+
+const SPECKS = Array.from({ length: 16 }, (_, i) => ({ left: `${(i * 43) % 100}%`, size: 2 + (i % 3), dur: `${10 + ((i * 7) % 9)}s`, delay: `${-i * 1.3}s` }));
+// The four kinds of data the shield guards (account lock, scores, learner, payment slip), placed round it, on a 24-unit grid
+const DATA_ICONS = [
+  ["M7 11V8a5 5 0 0 1 10 0v3M5 11h14v10H5z", "top-[8%] left-[38%]"],
+  ["M4 20h16M7 16v-4M12 16V8M17 16v-6", "top-[42%] left-[2%]"],
+  ["M12 4a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7ZM5 20a7 7 0 0 1 14 0", "top-[40%] right-[2%]"],
+  ["M3 6h18v12H3zM3 10h18", "bottom-[12%] right-[26%]"],
+] as const;
+const SHIELD = "M12 3 4 6v6c0 4.5 3.4 8.3 8 9 4.6-.7 8-4.5 8-9V6l-8-3ZM8.5 12l2.5 2.5 4.5-5";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = T[await getLocale()];
@@ -176,67 +198,129 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function PrivacyPage() {
   const t = T[await getLocale()];
   return (
-    <>
+    <div className="theme-dark page-glow flex-1 bg-bg text-ink">
+      <CursorGlow />
+      <RevealOnScroll />
       <SiteHeader />
-      <main className="wrap max-w-[860px]">
-        <PageHero eyebrow="PDPA" title={t.title} text={t.heroText}>
-          <p className="hint mt-3">{t.updated}</p>
-          {t.translation && <p className="hint mt-1">{t.translation}</p>}
-        </PageHero>
-
-        <Section id={IDS[0]} title={t.h[0]}>
-          <dl className="grid gap-3">
-            {t.collect.map(([title, d]) => (
-              <div key={title} className="rounded-xl border border-line bg-surface p-4">
-                <dt className="font-semibold text-ink">{title}</dt>
-                <dd>{d}</dd>
-              </div>
+      <main>
+        {/* Hero: two-line title (second line outlined) beside a glowing shield with ripples, a radar sweep and the data it guards */}
+        <section className="band-dark relative isolate overflow-hidden">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
+            {SPECKS.map((s) => (
+              <span key={s.left + s.delay} className="absolute -bottom-4 animate-[speck-up_linear_infinite] rounded-full bg-[#FFBA77] shadow-[0_0_8px_#FF8319]" style={{ left: s.left, width: s.size, height: s.size, animationDuration: s.dur, animationDelay: s.delay }} />
             ))}
-          </dl>
-        </Section>
+          </div>
+          <div className="wrap-wide grid items-center gap-10 py-14 md:py-20 lg:grid-cols-[1.2fr_1fr]">
+            <div>
+              <span className="kicker animate-[rise_0.8s_cubic-bezier(0.2,0.7,0.2,1)_backwards]">PDPA</span>
+              <h1 className="mt-6 text-[clamp(40px,5.4vw,80px)] leading-[1.15] font-bold">
+                {t.heroTitle.map((w, i) => (
+                  <span
+                    key={w}
+                    className={`block w-fit animate-[word-in_1s_cubic-bezier(0.2,0.7,0.2,1)_backwards] ${i ? "text-transparent [-webkit-text-stroke:2px_#FDA85A]" : "text-gradient"}`}
+                    style={{ animationDelay: `${0.25 + i * 0.22}s` }}
+                  >
+                    {w}
+                  </span>
+                ))}
+              </h1>
+              <span aria-hidden="true" className="mt-8 block h-1 w-28 origin-left animate-[draw-x_1.2s_0.9s_cubic-bezier(0.2,0.7,0.2,1)_backwards] rounded-full bg-[linear-gradient(90deg,#F27A12,#FFC94D)]" />
+              <p className="mt-8 max-w-[34em] animate-[rise_0.9s_1.1s_cubic-bezier(0.2,0.7,0.2,1)_backwards] text-lg leading-relaxed text-pretty text-white/75">{t.heroText}</p>
+              <p className="mt-6 inline-flex animate-[rise_0.9s_1.3s_cubic-bezier(0.2,0.7,0.2,1)_backwards] items-center gap-2 rounded-full border border-line bg-surface px-3.5 py-1.5 text-[0.8125rem] text-soft">
+                <span aria-hidden="true" className="size-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]" />
+                {t.updated}
+              </p>
+              {t.translation && <p className="hint mt-3">{t.translation}</p>}
+            </div>
 
-        <Section id={IDS[1]} title={t.h[1]}>
-          <ul className="grid list-disc gap-1.5 pl-6">
-            {t.use.map((u) => <li key={u}>{u}</li>)}
-          </ul>
-          <p>{t.useBasis}</p>
-        </Section>
+            <div aria-hidden="true" className="relative mx-auto aspect-square w-full max-w-[420px] animate-[fade-in_1.4s_0.3s_ease-out_both]">
+              {[0, 1, 2].map((n) => (
+                <span key={n} className="absolute inset-[34%] animate-[ring-pulse_6s_ease-out_infinite] rounded-full border border-[#FDA85A]/60" style={{ animationDelay: `${n * 2}s` }} />
+              ))}
+              <span className="absolute inset-[10%] rounded-full border border-[#FDA85A]/15" />
+              <span className="absolute inset-[22%] rounded-full border border-[#FDA85A]/20" />
+              {/* Radar sweep */}
+              <span className="absolute inset-[10%] animate-[orbit_6s_linear_infinite] rounded-full bg-[conic-gradient(from_0deg,rgb(253_168_90/.35),transparent_25%)]" />
+              <span className="absolute inset-[24%] animate-[orb-breathe_6s_ease-in-out_infinite] rounded-full bg-[radial-gradient(closest-side,rgb(242_122_18/.5),transparent)] blur-2xl" />
+              {/* The shield: lights up from dim as the page opens, then floats */}
+              <span className="absolute inset-[34%] animate-[orb-ignite_1.4s_0.4s_cubic-bezier(0.2,0.7,0.2,1)_backwards]">
+                <span className="grid size-full animate-[orb-float_6s_ease-in-out_infinite] place-items-center rounded-[28%] bg-[linear-gradient(135deg,#FFE3C2,#FFBA77_45%,#FF8319)] text-[#2a1600] shadow-[0_0_80px_rgba(255,131,25,.65)]">
+                  <svg viewBox="0 0 24 24" className="size-1/2" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                    <path d={SHIELD} />
+                  </svg>
+                </span>
+              </span>
+              {DATA_ICONS.map(([d, pos], i) => (
+                <span key={d} className={`absolute ${pos} animate-[rise_0.8s_cubic-bezier(0.2,0.7,0.2,1)_backwards]`} style={{ animationDelay: `${1.2 + i * 0.2}s` }}>
+                  <span className="grid size-11 animate-[orb-float_6s_ease-in-out_infinite] place-items-center rounded-xl border border-white/15 bg-[#0b1036]/80 text-[#FDA85A] shadow-[0_14px_40px_-12px_rgba(0,0,0,.7)] backdrop-blur-md" style={{ animationDelay: `${i * -1.5}s` }}>
+                    <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d={d} />
+                    </svg>
+                  </span>
+                </span>
+              ))}
+            </div>
+          </div>
+        </section>
 
-        <Section id={IDS[2]} title={t.h[2]}>
-          {t.minor.map((p) => <p key={p}>{p}</p>)}
-        </Section>
+        <div className="wrap-wide grid gap-6 pb-10 lg:grid-cols-[240px_1fr] lg:gap-12">
+          <Toc label={t.toc} items={IDS.map((id, i) => ({ id, text: t.h[i] }))} />
+          <div className="grid max-w-[860px] gap-5">
+            <Section id={IDS[0]} n={1} title={t.h[0]}>
+              <dl className="grid gap-3 sm:grid-cols-2">
+                {t.collect.map(([title, d]) => (
+                  <div key={title} className="rounded-xl border border-line bg-mute/40 p-4">
+                    <dt className="font-semibold text-ink">{title}</dt>
+                    <dd>{d}</dd>
+                  </div>
+                ))}
+              </dl>
+            </Section>
 
-        <Section id={IDS[3]} title={t.h[3]}>
-          <ul className="grid list-disc gap-1.5 pl-6">
-            {t.share.map((s) => <li key={s}>{s}</li>)}
-          </ul>
-        </Section>
+            <Section id={IDS[1]} n={2} title={t.h[1]}>
+              <ul className="grid list-disc gap-1.5 pl-6 marker:text-[#FDA85A]">
+                {t.use.map((u) => <li key={u}>{u}</li>)}
+              </ul>
+              <p>{t.useBasis}</p>
+            </Section>
 
-        <Section id={IDS[4]} title={t.h[4]}>
-          {t.keep.map((p) => <p key={p}>{p}</p>)}
-        </Section>
+            <Section id={IDS[2]} n={3} title={t.h[2]}>
+              {t.minor.map((p) => <p key={p}>{p}</p>)}
+            </Section>
 
-        <Section id={IDS[5]} title={t.h[5]}>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {t.rights.map(([title, d]) => (
-              <li key={title} className="rounded-xl border border-line bg-surface p-4">
-                <b className="block font-semibold text-ink">{title}</b>
-                {d}
-              </li>
-            ))}
-          </ul>
-          <p>{t.rightsHow}</p>
-        </Section>
+            <Section id={IDS[3]} n={4} title={t.h[3]}>
+              <ul className="grid list-disc gap-1.5 pl-6 marker:text-[#FDA85A]">
+                {t.share.map((s) => <li key={s}>{s}</li>)}
+              </ul>
+            </Section>
 
-        <Section id={IDS[6]} title={t.h[6]}>
-          <p>
-            {t.contactName} ·{" "}
-            <a href={LINE_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-brand">LINE @meditskill</a>
-          </p>
-          <p>{t.changes}</p>
-        </Section>
+            <Section id={IDS[4]} n={5} title={t.h[4]}>
+              {t.keep.map((p) => <p key={p}>{p}</p>)}
+            </Section>
+
+            <Section id={IDS[5]} n={6} title={t.h[5]}>
+              <ul className="grid gap-2 sm:grid-cols-2">
+                {t.rights.map(([title, d]) => (
+                  <li key={title} className="rounded-xl border border-line bg-mute/40 p-4">
+                    <b className="block font-semibold text-ink">{title}</b>
+                    {d}
+                  </li>
+                ))}
+              </ul>
+              <p>{t.rightsHow}</p>
+            </Section>
+
+            <Section id={IDS[6]} n={7} title={t.h[6]}>
+              <p>
+                {t.contactName} ·{" "}
+                <a href={LINE_URL} target="_blank" rel="noopener noreferrer" className="font-medium text-[#FDA85A]">LINE @meditskill</a>
+              </p>
+              <p>{t.changes}</p>
+            </Section>
+          </div>
+        </div>
       </main>
       <SiteFooter />
-    </>
+    </div>
   );
 }

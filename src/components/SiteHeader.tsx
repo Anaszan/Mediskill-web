@@ -44,9 +44,10 @@ export async function SiteHeader() {
   const t = T[await getLocale()];
   return (
     <header className="theme-light sticky top-0 z-50 border-b border-line bg-bg/95 text-ink backdrop-blur">
-      <div className="wrap-wide flex items-center gap-4 py-3.5">
+      <div className="wrap-wide flex items-center gap-2 py-3.5 sm:gap-4">
         <Logo />
-        <nav aria-label={t.main} className="ml-auto flex items-center gap-5">
+        {/* Tighter gaps below sm so logo + languages + menu fit a 375px phone without sideways scroll */}
+        <nav aria-label={t.main} className="ml-auto flex items-center gap-2 sm:gap-5">
           {t.nav.map(([href, label]) => (
             <Link key={href} href={href} className="hidden font-medium whitespace-nowrap text-soft hover:text-ink xl:inline">{label}</Link>
           ))}

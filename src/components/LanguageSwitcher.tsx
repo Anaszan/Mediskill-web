@@ -34,7 +34,7 @@ export function LanguageSwitcher({ className = "" }: { className?: string }) {
           onClick={() => pick(l)}
           aria-pressed={l === current}
           title={LOCALE_LABEL[l].name}
-          className={`min-h-9 min-w-10 cursor-pointer rounded-lg px-2 font-semibold transition ${l === current ? "bg-brand text-brand-ink" : "text-soft hover:text-ink"}`}
+          className={`min-h-9 min-w-8 cursor-pointer rounded-lg px-1.5 sm:min-w-10 sm:px-2 font-semibold transition ${l === current ? "bg-brand text-brand-ink" : "text-soft hover:text-ink"}`}
         >
           {LOCALE_LABEL[l].short}
         </button>

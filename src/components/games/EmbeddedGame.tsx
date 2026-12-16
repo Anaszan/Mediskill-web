@@ -34,6 +34,9 @@ export function EmbeddedGame({ path, age, title, onScore }: Props) {
       }
     }
     window.addEventListener("message", onMessage);
+    // The frame can finish loading (and post its height) before this listener exists, leaving it stuck at 640px: measure it once now.
+    const doc = frame.current?.contentDocument;
+    if (doc?.readyState === "complete") setHeight(Math.min(Math.max(doc.documentElement.scrollHeight, 400), 6000));
     return () => window.removeEventListener("message", onMessage);
   }, [onScore]);
 
