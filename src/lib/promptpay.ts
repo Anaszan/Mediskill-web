@@ -14,6 +14,27 @@ export function crc16(s: string) {
   return crc.toString(16).toUpperCase().padStart(4, "0");
 }
 
+/**
+ * Puts an amount into an existing Thai QR payload (e.g. a bank's bill-payment QR from PROMPTPAY_QR).
+ * Returns null if the payload is malformed or its CRC does not match.
+ */
+export function withAmount(payload: string, amount: number) {
+  const s = payload.trim();
+  if (s.length < 8 || crc16(s.slice(0, -4)) !== s.slice(-4).toUpperCase()) return null;
+  const tags: [string, string][] = [];
+  for (let i = 0; i < s.length; ) {
+    const id = s.slice(i, i + 2), len = s.slice(i + 2, i + 4);
+    if (!/^\d{2}$/.test(id) || !/^\d{2}$/.test(len) || i + 4 + +len > s.length) return null;
+    tags.push([id, s.slice(i + 4, i + 4 + +len)]);
+    i += 4 + +len;
+  }
+  const kept = tags.filter(([id]) => id !== "01" && id !== "54" && id !== "63");
+  kept.push(["01", "12"], ["54", amount.toFixed(2)]);
+  kept.sort(([a], [b]) => a.localeCompare(b));
+  const body = kept.map(([id, v]) => tlv(id, v)).join("") + "6304";
+  return body + crc16(body);
+}
+
 /** Returns null when the target is not a valid PromptPay ID. */
 export function promptPayPayload(target: string, amount?: number) {
   const id = target.replace(/\D/g, "");

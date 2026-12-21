@@ -2,7 +2,7 @@ import QRCode from "qrcode";
 import { fmtBaht } from "@/lib/format";
 import { dict } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
-import { promptPayPayload } from "@/lib/promptpay";
+import { promptPayPayload, withAmount } from "@/lib/promptpay";
 
 const T = dict({
   th: { label: (a: string) => `QR PromptPay ยอด ${a} บาท`, scan: "สแกนด้วยแอปธนาคาร · ยอด", baht: "บาท", save: "บันทึกภาพหน้าจอแล้วเปิดในแอปธนาคารได้" },
@@ -10,11 +10,11 @@ const T = dict({
   zh: { label: (a: string) => `PromptPay 二维码，金额 ${a} 泰铢`, scan: "用银行 App 扫码 · 金额", baht: "泰铢", save: "可截图后在银行 App 中打开" },
 });
 
-/** PromptPay QR with the amount filled in. Rendered on the server; the ID comes from PROMPTPAY_ID. */
+/** PromptPay QR with the amount filled in. Rendered on the server; uses the bank QR in PROMPTPAY_QR if set, else the ID in PROMPTPAY_ID. */
 export async function PromptPayQR({ amount }: { amount: number }) {
   const t = T[await getLocale()];
-  const id = process.env.PROMPTPAY_ID ?? "";
-  const payload = promptPayPayload(id, amount);
+  const fixed = process.env.PROMPTPAY_QR;
+  const payload = fixed ? withAmount(fixed, amount) : promptPayPayload(process.env.PROMPTPAY_ID ?? "", amount);
   if (!payload) return null;
   const svg = await QRCode.toString(payload, { type: "svg", errorCorrectionLevel: "M", margin: 1, color: { dark: "#141d4a", light: "#ffffff" } });
 

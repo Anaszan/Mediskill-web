@@ -31,6 +31,7 @@ const T = dict({
     baht: (n: string) => `${n} บาท`,
     rejected: "สลิปก่อนหน้าตรวจไม่ผ่าน แนบสลิปใหม่อีกครั้ง",
     scan: "สแกน QR หรือโอนเข้า PromptPay ",
+    scanOnly: "สแกน QR ด้วยแอปธนาคาร",
     counter: "โอนผ่าน PromptPay ของศูนย์ (ดูเลขที่หน้าเคาน์เตอร์)",
     account: " ชื่อบัญชี MeditSkill",
     check: (n: string) => `ตรวจยอด ${n} บาท ก่อนกดยืนยันในแอปธนาคาร`,
@@ -53,6 +54,7 @@ const T = dict({
     baht: (n: string) => `${n} baht`,
     rejected: "The previous slip didn't pass review. Please attach a new one",
     scan: "Scan the QR or transfer via PromptPay to ",
+    scanOnly: "Scan the QR with your banking app",
     counter: "Transfer to the center's PromptPay (number available at the front desk)",
     account: ", account name MeditSkill",
     check: (n: string) => `Check the amount is ${n} baht before confirming in your banking app`,
@@ -75,6 +77,7 @@ const T = dict({
     baht: (n: string) => `${n} 泰铢`,
     rejected: "上一张凭证未通过审核，请重新上传",
     scan: "扫描二维码或通过 PromptPay 转账至 ",
+    scanOnly: "用银行 App 扫描二维码",
     counter: "通过中心的 PromptPay 转账（号码请见前台）",
     account: "，账户名 MeditSkill",
     check: (n: string) => `在银行 App 确认前，请核对金额为 ${n} 泰铢`,
@@ -110,6 +113,7 @@ export default async function BillingPage() {
     id: string; status: string; child: { nickname: string }; class: { title: string; course: { name: string; sessions: number } };
   }[];
   const promptpay = process.env.PROMPTPAY_ID;
+  const qr = Boolean(process.env.PROMPTPAY_QR || promptpay);
 
   return (
     <>
@@ -129,11 +133,10 @@ export default async function BillingPage() {
               </div>
               {p.status === "rejected" && <p className="rounded-[10px] bg-coral-tint px-3 py-2 text-sm text-err">{t.rejected}</p>}
               <div className="grid items-center gap-4 sm:grid-cols-[220px_1fr]">
-                {promptpay && <PromptPayQR amount={p.amount} />}
-                <ol className={`grid list-decimal gap-1 pl-5 text-[0.9375rem] ${promptpay ? "" : "sm:col-span-2"}`}>
+                {qr && <PromptPayQR amount={p.amount} />}
+                <ol className={`grid list-decimal gap-1 pl-5 text-[0.9375rem] ${qr ? "" : "sm:col-span-2"}`}>
                   <li>
-                    {promptpay ? t.scan : t.counter}
-                    {promptpay && <b className="tabular-nums">{promptpay}</b>}{t.account}
+                    {promptpay ? <>{t.scan}<b className="tabular-nums">{promptpay}</b>{t.account}</> : qr ? t.scanOnly : <>{t.counter}{t.account}</>}
                   </li>
                   <li>{t.check(fmtBaht(p.amount))}</li>
                   <li>{t.attach}</li>
