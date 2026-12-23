@@ -12,19 +12,19 @@ const T = dict({
     leave: "แจ้งลาไม่สำเร็จ ต้องแจ้งก่อนเรียนอย่างน้อย 24 ชั่วโมง",
     noSlip: "แนบรูปสลิปก่อนแจ้งชำระเงิน", type: "ใช้ไฟล์ JPG, PNG หรือ WEBP", big: "ไฟล์ใหญ่เกิน 5 MB",
     upload: "อัปโหลดสลิปไม่สำเร็จ ลองใหม่อีกครั้ง", save: "บันทึกการชำระไม่สำเร็จ ลองใหม่อีกครั้ง",
-    nickname: "กรอกชื่อเล่น ไม่เกิน 40 ตัวอักษร", age: "ใส่อายุเป็นตัวเลข 4–110 ปี", add: "เพิ่มผู้เรียนไม่สำเร็จ ลองใหม่อีกครั้ง",
+    nickname: "กรอกชื่อเล่น ไม่เกิน 40 ตัวอักษร", age: "ใส่อายุเป็นตัวเลข 4–110 ปี", add: "เพิ่มผู้เรียนไม่สำเร็จ ลองใหม่อีกครั้ง", edit: "บันทึกข้อมูลผู้เรียนไม่สำเร็จ ลองใหม่อีกครั้ง",
   },
   en: {
     leave: "Couldn't request leave. You must notify us at least 24 hours before class",
     noSlip: "Attach a slip image before submitting payment", type: "Use a JPG, PNG or WEBP file", big: "File is larger than 5 MB",
     upload: "Couldn't upload the slip. Please try again", save: "Couldn't save the payment. Please try again",
-    nickname: "Enter a nickname, up to 40 characters", age: "Enter an age between 4 and 110", add: "Couldn't add the learner. Please try again",
+    nickname: "Enter a nickname, up to 40 characters", age: "Enter an age between 4 and 110", add: "Couldn't add the learner. Please try again", edit: "Couldn't save the learner. Please try again",
   },
   zh: {
     leave: "请假失败，须在上课前至少 24 小时申请",
     noSlip: "提交付款前请附上转账凭证图片", type: "请使用 JPG、PNG 或 WEBP 文件", big: "文件超过 5 MB",
     upload: "凭证上传失败，请重试", save: "付款记录保存失败，请重试",
-    nickname: "请填写昵称，不超过 40 个字符", age: "请输入 4–110 之间的年龄数字", add: "添加学员失败，请重试",
+    nickname: "请填写昵称，不超过 40 个字符", age: "请输入 4–110 之间的年龄数字", add: "添加学员失败，请重试", edit: "学员信息保存失败，请重试",
   },
 });
 
@@ -105,8 +105,9 @@ export async function submitSlip(_: SlipState, formData: FormData): Promise<Slip
 
 export type LearnerState = { error?: string; fields?: Record<string, string>; values?: { nickname: string; age: string } } | null;
 
-/** Adds a learner (the account holder or a family member, any age 4+) under this account. */
+/** Adds a learner (the account holder or a family member, any age 4+) under this account, or edits one when child_id is sent. */
 export async function addLearner(_: LearnerState, formData: FormData): Promise<LearnerState> {
+  const childId = formData.get("child_id") ? id(formData, "child_id") : null;
   const t = T[await actionLocale()];
   const nickname = String(formData.get("nickname") ?? "").trim();
   const age = Number(formData.get("age"));
@@ -118,14 +119,13 @@ export async function addLearner(_: LearnerState, formData: FormData): Promise<L
   if (Object.keys(fields).length) return { fields, values };
 
   const { supabase, user } = await requireUser();
-  const { data, error } = await supabase
-    .from("children")
-    .insert({ parent_id: user.id, nickname, birth_year: birthYear })
-    .select("id")
-    .single();
+  // RLS "children: update own" limits edits to this parent's learners; the trigger re-derives age_group.
+  const { data, error } = childId
+    ? await supabase.from("children").update({ nickname, birth_year: birthYear }).eq("id", childId).select("id").single()
+    : await supabase.from("children").insert({ parent_id: user.id, nickname, birth_year: birthYear }).select("id").single();
   if (error) {
     console.error("addLearner failed", { user: user.id, code: error.code, message: error.message, details: error.details });
-    return { error: t.add, values };
+    return { error: childId ? t.edit : t.add, values };
   }
   revalidateAll("/app", "layout");
   redirect(`/app?child=${data.id}`);

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { ChildSwitcher, PageHead } from "@/components/ChildSwitcher";
 import { SixIBars } from "@/components/SixIBars";
 import { getEnrollment, getFamily, getSessions, type Child } from "@/lib/data";
-import { DOW, LIMIT_HINT, bkkParts, fmtBaht, fmtDate, fmtLongDate, fmtTime, nowMs } from "@/lib/format";
+import { DOW, LIMIT_HINT, ageOf, bkkParts, fmtBaht, fmtDate, fmtLongDate, fmtTime, nowMs } from "@/lib/format";
 import { dict, type Locale } from "@/lib/i18n";
 import { getLocale } from "@/lib/locale";
 import { computeSixI, lastMonths, loadSixIData, SIX_KEYS } from "@/lib/sixI";
@@ -19,6 +19,7 @@ const T = dict({
     startSub: "เริ่มจากเพิ่มผู้เรียน แล้วเลือกรอบเรียนได้เลย",
     addLearner: "เพิ่มผู้เรียน",
     addBtn: "+ เพิ่มผู้เรียน",
+    editBtn: "แก้ไขข้อมูล",
     progress: (n: string, d: string) => `ความคืบหน้าของ${n} ณ ${d}`,
     pending: (c: string) => `รอยืนยันการชำระเงินสำหรับ ${c}`,
     toBilling: "ไปหน้าชำระเงิน",
@@ -63,6 +64,7 @@ const T = dict({
     startSub: "Start by adding a learner, then choose a class",
     addLearner: "Add a learner",
     addBtn: "+ Add learner",
+    editBtn: "Edit details",
     progress: (n: string, d: string) => `${n}'s progress as of ${d}`,
     pending: (c: string) => `Awaiting payment confirmation for ${c}`,
     toBilling: "Go to payments",
@@ -107,6 +109,7 @@ const T = dict({
     startSub: "先添加学员，然后选择班级",
     addLearner: "添加学员",
     addBtn: "+ 添加学员",
+    editBtn: "编辑资料",
     progress: (n: string, d: string) => `${n} 截至 ${d} 的进度`,
     pending: (c: string) => `${c} 等待付款确认`,
     toBilling: "前往付款页面",
@@ -183,6 +186,12 @@ export default async function Dashboard({ searchParams }: PageProps<"/[lang]/app
     <PageHead title={t.hello(name)} sub={t.progress(current.nickname, fmtLongDate(new Date(), l))}>
       <div className="flex flex-wrap items-center gap-2">
         <ChildSwitcher kids={kids} current={current} base="/app" />
+        <details className="group relative">
+          <summary className="btn-ghost min-h-12 list-none [&::-webkit-details-marker]:hidden">{t.editBtn}</summary>
+          <div className="absolute right-0 z-20 mt-2 w-[min(92vw,460px)] rounded-xl border border-line bg-surface p-5 shadow-lg">
+            <AddLearner key={current.id} child={{ id: current.id, nickname: current.nickname, age: ageOf(current.birth_year) }} />
+          </div>
+        </details>
         <details className="group relative">
           <summary className="btn-ghost min-h-12 list-none [&::-webkit-details-marker]:hidden">{t.addBtn}</summary>
           <div className="absolute right-0 z-20 mt-2 w-[min(92vw,460px)] rounded-xl border border-line bg-surface p-5 shadow-lg">
